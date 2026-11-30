@@ -202,6 +202,7 @@
         /* Virtual Keyboard Modal Adaptation */
         body.virtual-kb-open #modal-sector,
         body.virtual-kb-open #modal-rename,
+        body.virtual-kb-open #modal-map-element,
         body.virtual-kb-open #modal-route-alt,
         body.virtual-kb-open #modal-alert,
         body.virtual-kb-open #modal-confirm,
@@ -219,6 +220,7 @@
         }
         body.virtual-kb-open #modal-sector > div,
         body.virtual-kb-open #modal-rename > div,
+        body.virtual-kb-open #modal-map-element > div,
         body.virtual-kb-open #modal-route-alt > div,
         body.virtual-kb-open #modal-settings > div {
             max-height: calc(var(--kb-safe-height, 100dvh) - 1.5rem) !important;
@@ -369,14 +371,27 @@
         </div>
 
         <!-- Snap Mode (Pinned, visible in Editor mode) -->
-        <div id="snap-mode-section" class="p-3.5 space-y-1.5 border-b border-radar-border bg-slate-900/30 flex-shrink-0">
-            <div class="flex justify-between items-center">
-                <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Snap Mode</h3>
+        <div id="snap-mode-section" class="p-3.5 space-y-2.5 border-b border-radar-border bg-slate-900/30 flex-shrink-0">
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Draw Tool</h3>
+                </div>
+                <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
+                    <button type="button" id="btn-tool-sector" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow">Sector</button>
+                    <button type="button" id="btn-tool-fix" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Fix</button>
+                    <button type="button" id="btn-tool-airway" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Airway</button>
+                    <button type="button" id="btn-tool-navaid" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">NAVAID</button>
+                </div>
             </div>
-            <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
-                <button type="button" id="btn-snap-corners" class="py-1.5 px-2 rounded text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow">Corners</button>
-                <button type="button" id="btn-snap-edges" class="py-1.5 px-2 rounded text-xs font-bold transition-all text-slate-400 hover:text-white">Edges</button>
-                <button type="button" id="btn-snap-none" class="py-1.5 px-2 rounded text-xs font-bold transition-all text-slate-400 hover:text-white">None</button>
+            <div class="space-y-1.5">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Snap Mode</h3>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
+                    <button type="button" id="btn-snap-corners" class="py-1.5 px-2 rounded text-xs font-bold transition-all bg-amber-500 text-slate-950 shadow">Corners</button>
+                    <button type="button" id="btn-snap-edges" class="py-1.5 px-2 rounded text-xs font-bold transition-all text-slate-400 hover:text-white">Edges</button>
+                    <button type="button" id="btn-snap-none" class="py-1.5 px-2 rounded text-xs font-bold transition-all text-slate-400 hover:text-white">None</button>
+                </div>
             </div>
         </div>
 
@@ -413,6 +428,16 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Map Elements Section: Fixes, Airways & NAVAIDs -->
+            <div id="cat-section-MAP_ELEMENTS" class="space-y-2 bg-slate-900/35 p-2 rounded-lg border border-sky-900/50">
+                <div id="cat-header-MAP_ELEMENTS" class="flex justify-between items-center select-none">
+                    <!-- Populated by JS -->
+                </div>
+                <div id="map-elements-list" class="space-y-1.5">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
         </div>
 
         <!-- Simulator Controls -->
@@ -429,6 +454,17 @@
                     <button id="btn-draw-route" class="py-2 px-2 bg-blue-500 text-white font-bold rounded shadow-lg shadow-blue-500/20 hover:scale-[1.02] transition-transform text-xs">
                         Draw Route
                     </button>
+                </div>
+                <div class="mt-2.5 pt-2.5 border-t border-slate-700/70">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Fixes / Airways / NAVAIDs Drills</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-sim-identify" type="button" class="py-2 px-2 bg-sky-500 text-slate-950 font-bold rounded shadow-lg shadow-sky-500/20 hover:scale-[1.02] transition-transform text-xs" title="Highlight a Fix, Airway, or NAVAID on the map and identify it">
+                            Identify
+                        </button>
+                        <button id="btn-sim-find" type="button" class="py-2 px-2 bg-violet-500 text-white font-bold rounded shadow-lg shadow-violet-500/20 hover:scale-[1.02] transition-transform text-xs" title="Locate a prompted Fix, Airway, or NAVAID on the map">
+                            Find
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -515,6 +551,75 @@
 
                 <div id="quiz-results" class="hidden-visually mt-1 p-3.5 md:p-4 rounded-lg border shadow-2xl bg-slate-900/95">
                     <!-- Results -->
+                </div>
+
+                <!-- Map Elements Quiz Panel (Identify & Find Modes) -->
+                <div id="map-quiz-container" class="hidden-visually mt-1 bg-slate-900/95 md:bg-slate-800/85 border border-sky-500/70 rounded-lg p-3.5 md:p-4 shadow-2xl space-y-3">
+                    <div id="map-quiz-header-toggle" class="flex items-center justify-between gap-2 cursor-pointer select-none">
+                        <div class="flex items-center gap-2 text-sky-400 min-w-0">
+                            <span class="relative flex h-2.5 w-2.5 flex-shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-sky-400"></span>
+                            </span>
+                            <h3 id="map-quiz-title" class="font-bold text-xs md:text-sm tracking-wide uppercase truncate">IDENTIFY DRILL</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5 flex-shrink-0">
+                            <button id="btn-map-quiz-peek" type="button" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition-colors" title="Temporarily reveal all Fix, Airway, and NAVAID labels">Peek</button>
+                            <button id="btn-map-quiz-close" type="button" class="p-1 text-slate-400 hover:text-white rounded hover:bg-slate-800 transition-colors" title="End Map Drill">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="map-quiz-body" class="space-y-2.5">
+                        <!-- Metrics & Type Filters -->
+                        <div class="flex items-center justify-between gap-2 bg-slate-950/80 px-2.5 py-1.5 rounded border border-slate-800 font-mono text-[11px]">
+                            <div class="flex items-center gap-3">
+                                <div><span class="text-slate-500 font-sans text-[9px] uppercase block">Prog</span><span id="mq-hud-progress" class="text-sky-400 font-bold">0/0</span></div>
+                                <div><span class="text-slate-500 font-sans text-[9px] uppercase block">Acc</span><span id="mq-hud-accuracy" class="text-emerald-400 font-bold">--%</span></div>
+                                <div><span class="text-slate-500 font-sans text-[9px] uppercase block">Streak</span><span id="mq-hud-streak" class="text-amber-400 font-bold">0</span></div>
+                            </div>
+                            <button id="btn-mq-retry-missed" type="button" class="hidden-visually px-2 py-1 rounded text-[10px] font-sans font-bold bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 transition-colors">Missed Only</button>
+                        </div>
+
+                        <div id="mq-type-filters" class="flex flex-wrap gap-1.5">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Identify Input Area -->
+                        <div id="mq-identify-area" class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-slate-300">Identify Highlighted Feature</span>
+                                <div class="inline-flex bg-slate-950 p-0.5 rounded border border-slate-800 text-[10px]">
+                                    <button id="btn-mq-mode-pills" type="button" class="px-2 py-0.5 rounded font-bold bg-sky-500 text-slate-950">Pills</button>
+                                    <button id="btn-mq-mode-type" type="button" class="px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white">Type</button>
+                                </div>
+                            </div>
+                            <div id="mq-pills-wrap" class="space-y-1.5">
+                                <div id="mq-pill-tabs" class="flex flex-wrap gap-1"></div>
+                                <div id="mq-pills-grid" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 bg-slate-950/80 rounded border border-slate-800"></div>
+                            </div>
+                            <div id="mq-type-wrap" class="hidden-visually flex gap-1.5">
+                                <input id="mq-type-input" type="text" autocomplete="off" placeholder="Type identifier..." class="flex-1 min-w-0 bg-slate-950 border border-slate-600 rounded px-2.5 py-2 text-xs font-mono uppercase text-white focus:border-sky-400 outline-none">
+                                <button id="btn-mq-type-submit" type="button" class="px-3.5 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-xs transition-colors flex-shrink-0">Submit</button>
+                            </div>
+                        </div>
+
+                        <!-- Find Mode Helper Text -->
+                        <div id="mq-find-area" class="hidden-visually bg-slate-950/80 p-2.5 rounded border border-violet-500/40 text-xs text-slate-300">
+                            Click or tap the <strong id="mq-find-inline-type" class="text-violet-300 uppercase">FIX</strong> named <strong id="mq-find-inline-name" class="font-mono text-white">---</strong> on the 2D radar scope.
+                        </div>
+
+                        <!-- Feedback Banner inside Card -->
+                        <div id="mq-feedback-box" class="hidden-visually p-3 rounded border space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="mq-feedback-status" class="text-xs font-bold uppercase tracking-wider">Correct</span>
+                                <span class="text-[10px] font-mono text-slate-400">Enter / Space</span>
+                            </div>
+                            <div id="mq-feedback-body" class="text-xs text-slate-200 leading-relaxed"></div>
+                            <button id="btn-mq-feedback-next" type="button" class="w-full py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-xs transition-colors shadow">Next</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -731,6 +836,12 @@
             </div>
         </div>
 
+        <!-- Find Mode Target Prompt Badge (Top Center in Simulator Mode) -->
+        <div id="map-find-prompt" class="absolute top-14 md:top-4 left-1/2 -translate-x-1/2 z-40 hidden-visually glass-panel px-4 py-2 rounded-xl shadow-2xl border border-violet-500/75 flex items-center gap-2.5 max-w-[92vw]">
+            <span id="map-find-prompt-tag" class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">FIND FIX</span>
+            <span id="map-find-prompt-target" class="font-mono text-sm md:text-base font-bold text-white tracking-wide truncate">CAMRN</span>
+        </div>
+
         <!-- Mobile Floating Host for Simulator Quiz & Results (Sits directly above the bottom dock inside main-viewport) -->
         <div id="quiz-floating-host" class="md:hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 z-30 w-[460px] max-w-[94vw] max-h-[calc(100%-3.75rem)] overflow-y-auto pointer-events-auto"></div>
 
@@ -857,6 +968,26 @@
                 <div class="flex justify-end gap-2 mt-4">
                     <button id="btn-cancel-rename" class="px-3 py-1.5 text-xs text-slate-300 hover:text-white">Cancel</button>
                     <button id="btn-confirm-rename" class="px-4 py-1.5 bg-radar-green text-radar-dark font-bold rounded text-xs hover:brightness-110">Rename</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Map Element Modal (Fix / Airway / NAVAID) -->
+    <div id="modal-map-element" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden-visually p-4">
+        <div class="glass-panel p-5 md:p-6 rounded-lg w-96 max-w-full max-h-[90dvh] overflow-y-auto shadow-2xl border-sky-500/50">
+            <h2 id="modal-map-el-title" class="text-lg font-bold text-white mb-4">Define Fix</h2>
+            <div class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Identifier / Name</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="map-el-name" class="flex-1 bg-slate-900 border border-slate-600 rounded p-2 text-sm font-mono uppercase text-white focus:border-sky-400 outline-none" placeholder="e.g. CAMRN, J174, JFK">
+                        <input type="color" id="map-el-color" class="w-11 h-10 p-0.5 bg-slate-900 border border-slate-600 rounded cursor-pointer" value="#38bdf8" title="Element Color">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-5">
+                    <button type="button" id="btn-cancel-map-el" class="px-4 py-2 text-sm text-slate-300 hover:text-white">Cancel</button>
+                    <button type="button" id="btn-save-map-el" class="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded text-sm transition-colors">Save</button>
                 </div>
             </div>
         </div>
@@ -1502,7 +1633,34 @@
             sliceEnabled: false,
             sliceAlt: 100,
             showAlwaysActiveMilInSim: false,
-            settings: { ...DEFAULT_SETTINGS }
+            settings: { ...DEFAULT_SETTINGS },
+            // Fixes, Airways, NAVAIDs & Identify/Find Map Quiz State
+            editorDrawTool: 'SECTOR', // 'SECTOR' | 'FIX' | 'AIRWAY' | 'NAVAID'
+            mapElements: [], // { id, type: 'fix'|'airway'|'navaid', name, color, visible, x, y, points }
+            airwayDrawingPoints: [],
+            editingMapElementContext: null, // { isNew, type, id, x, y, points }
+            hoveredMapElementId: null,
+            draggedMapElement: null, // { element, pointIndex (null for fix/navaid) }
+            collapsedMapElements: false,
+            mapQuiz: {
+                active: false,
+                mode: 'IDENTIFY', // 'IDENTIFY' | 'FIND'
+                inputMode: 'PILLS', // 'PILLS' | 'TYPE'
+                pillTypeFilter: 'ALL', // 'ALL' | 'fix' | 'airway' | 'navaid'
+                activeTypes: { fix: true, airway: true, navaid: true },
+                studyPeek: false,
+                queue: [],
+                currentIndex: 0,
+                correctCount: 0,
+                answeredCount: 0,
+                streak: 0,
+                missedIds: new Set(),
+                awaitingNext: false,
+                sessionComplete: false,
+                lastClickNorm: null,
+                lastResult: null,
+                animFrameId: null
+            }
         };
 
         // --- DOM Elements ---
@@ -1570,6 +1728,25 @@
         const btnSnapCorners = document.getElementById('btn-snap-corners');
         const btnSnapEdges = document.getElementById('btn-snap-edges');
         const btnSnapNone = document.getElementById('btn-snap-none');
+        const btnToolSector = document.getElementById('btn-tool-sector');
+        const btnToolFix = document.getElementById('btn-tool-fix');
+        const btnToolAirway = document.getElementById('btn-tool-airway');
+        const btnToolNavaid = document.getElementById('btn-tool-navaid');
+        const mapElementsListDiv = document.getElementById('map-elements-list');
+        const catHeaderMapElements = document.getElementById('cat-header-MAP_ELEMENTS');
+        const modalMapElement = document.getElementById('modal-map-element');
+        const modalMapElTitle = document.getElementById('modal-map-el-title');
+        const iMapElName = document.getElementById('map-el-name');
+        const iMapElColor = document.getElementById('map-el-color');
+        const btnCancelMapEl = document.getElementById('btn-cancel-map-el');
+        const btnSaveMapEl = document.getElementById('btn-save-map-el');
+        const btnSimIdentify = document.getElementById('btn-sim-identify');
+        const btnSimFind = document.getElementById('btn-sim-find');
+        const mapQuizContainer = document.getElementById('map-quiz-container');
+        const mapQuizTitle = document.getElementById('map-quiz-title');
+        const mapFindPrompt = document.getElementById('map-find-prompt');
+        const mapFindPromptTag = document.getElementById('map-find-prompt-tag');
+        const mapFindPromptTarget = document.getElementById('map-find-prompt-target');
         const conflictBanner = document.getElementById('conflict-resolution-banner');
         const conflictStatusPing = document.getElementById('conflict-status-ping');
         const conflictStatusCore = document.getElementById('conflict-status-core');
@@ -1636,12 +1813,14 @@
         function syncResponsiveHosts() {
             const qContainer = document.getElementById('quiz-container');
             const qResults = document.getElementById('quiz-results');
+            const mqContainer = document.getElementById('map-quiz-container');
             if (!qContainer || !qResults || !quizSidebarHost || !quizFloatingHost) return;
 
             if (isMobileView()) {
                 if (qContainer.parentElement !== quizFloatingHost) {
                     quizFloatingHost.appendChild(qContainer);
                     quizFloatingHost.appendChild(qResults);
+                    if (mqContainer) quizFloatingHost.appendChild(mqContainer);
                 }
                 if (mainSidebar && mainSidebar.classList.contains('hidden-visually')) {
                     mainSidebar.classList.remove('hidden-visually');
@@ -1655,6 +1834,7 @@
                 if (qContainer.parentElement !== quizSidebarHost) {
                     quizSidebarHost.appendChild(qContainer);
                     quizSidebarHost.appendChild(qResults);
+                    if (mqContainer) quizSidebarHost.appendChild(mqContainer);
                 }
                 quizBodyContent?.classList.remove('hidden-visually');
                 iconQuizChevron?.classList.remove('rotate-180');
@@ -2916,6 +3096,7 @@
 
         function saveSectors() {
             renderAllEditorCategories();
+            renderMapElementsList();
             renderSimMilList();
             populateQuizSelects();
             if (State.sliceEnabled) {
@@ -2930,6 +3111,7 @@
 
         function loadSectors() {
             renderAllEditorCategories();
+            renderMapElementsList();
             renderSimMilList();
             populateQuizSelects();
             if (State.sliceEnabled) {
@@ -3864,6 +4046,9 @@
                 if (State.drawingPoints.length > 0) {
                     drawActivePolygon();
                 }
+                if (State.airwayDrawingPoints.length > 0) {
+                    drawActiveAirwayPreview();
+                }
                 
                 if (State.snappedPoint) {
                     if (State.snappedPoint.type === 'EDGE') {
@@ -3879,6 +4064,10 @@
                     ctx.stroke();
                     ctx.fill();
                 }
+            }
+            drawMapElements();
+            if (State.mode === 'SIM' && State.mapQuiz.active && State.mapQuiz.mode === 'FIND' && State.mapQuiz.lastResult && State.mapQuiz.lastClickNorm) {
+                drawMapFindFeedbackOverlay();
             }
             updateEditorDrawingBannerUI();
 
@@ -6366,7 +6555,8 @@
                 collapsedCategories: State.collapsedCategories,
                 sectors: State.sectors,
                 appSectors: State.appSectors,
-                milSectors: State.milSectors
+                milSectors: State.milSectors,
+                mapElements: State.mapElements
             };
             const jsonStr = JSON.stringify(configData, null, 2);
             const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -6395,8 +6585,43 @@
                     State.sectors = Array.isArray(data.sectors) ? data.sectors : [];
                     State.appSectors = Array.isArray(data.appSectors) ? data.appSectors : [];
                     State.milSectors = Array.isArray(data.milSectors) ? data.milSectors : [];
+                    State.mapElements = Array.isArray(data.mapElements) ? data.mapElements : [];
+                    // Also support importing datasets exported from the standalone ATC Map Trainer (map app.html)
+                    if (Array.isArray(data.elements) && State.mapElements.length === 0) {
+                        const refW = (data.customImageMeta && data.customImageMeta.width) ? 1600 : 1600;
+                        const refH = (data.customImageMeta && data.customImageMeta.height) ? 1000 : 1000;
+                        data.elements.forEach(el => {
+                            if (el.type === 'fix' || el.type === 'navaid') {
+                                const nx = el.x > 1 ? el.x / refW : el.x;
+                                const ny = el.y > 1 ? el.y / refH : el.y;
+                                State.mapElements.push({
+                                    id: el.id || generateId(),
+                                    type: el.type,
+                                    name: el.name || (el.type === 'navaid' ? 'NAVAID' : 'FIX'),
+                                    color: el.color || getDefaultMapElementColor(el.type),
+                                    visible: true,
+                                    x: nx,
+                                    y: ny
+                                });
+                            } else if ((el.type === 'line' || el.type === 'airway') && Array.isArray(el.points) && el.points.length >= 2) {
+                                State.mapElements.push({
+                                    id: el.id || generateId(),
+                                    type: 'airway',
+                                    name: el.name || 'AIRWAY',
+                                    color: el.color || getDefaultMapElementColor('airway'),
+                                    visible: true,
+                                    points: el.points.map(p => ({
+                                        x: p.x > 1 ? p.x / refW : p.x,
+                                        y: p.y > 1 ? p.y / refH : p.y
+                                    }))
+                                });
+                            }
+                        });
+                    }
                     State.drawingPoints = [];
+                    State.airwayDrawingPoints = [];
                     State.conflictResolution = null;
+
                     if (conflictBanner) conflictBanner.classList.add('hidden-visually');
                     State.hoveredVolumeId = null;
                     State.hoveredSectorId = null;
@@ -6427,7 +6652,7 @@
                     if (modalDemoInfo) modalDemoInfo.classList.add('hidden-visually');
                     if (modalSettings) modalSettings.classList.add('hidden-visually');
 
-                    const dataUri = data.backgroundImageDataUri || data.mapDataUri;
+                    const dataUri = data.backgroundImageDataUri || data.mapDataUri || data.customImageSrc;
                     if (typeof dataUri === 'string' && dataUri.startsWith('data:image/')) {
                         const img = new Image();
                         img.onload = () => {
@@ -6489,6 +6714,8 @@
                 panelSim.classList.add('hidden-visually');
                 
                 State.drawingPoints = [];
+                State.airwayDrawingPoints = [];
+                stopMapQuiz();
                 stopSimulation();
             } else {
                 btnModeSim.classList.replace('bg-slate-800', 'bg-radar-green');
@@ -6513,6 +6740,7 @@
                 }
                 disableCrossSectionView();
                 State.drawingPoints = [];
+                State.airwayDrawingPoints = [];
                 State.customRoute = null;
                 if (State.simState === 'DRAWING_ROUTE') {
                     State.simState = 'IDLE';
@@ -6674,6 +6902,15 @@
         }
 
         function deleteLastDrawingPoint() {
+            if (State.mode === 'EDITOR' && State.editorDrawTool === 'AIRWAY' && State.airwayDrawingPoints.length > 0) {
+                State.airwayDrawingPoints.pop();
+                if (State.airwayDrawingPoints.length === 0) {
+                    tooltip.classList.add('hidden-visually');
+                }
+                updateEditorDrawingBannerUI();
+                draw();
+                return;
+            }
             if (State.mode !== 'EDITOR' || State.drawingPoints.length === 0) return;
 
             if (State.conflictResolution) {
@@ -6718,7 +6955,26 @@
 
         function updateEditorDrawingBannerUI() {
             if (!editorDrawingBanner) return;
-            const isModalOpen = modalSector && !modalSector.classList.contains('hidden-visually');
+            const isModalOpen = (modalSector && !modalSector.classList.contains('hidden-visually')) ||
+                (modalMapElement && !modalMapElement.classList.contains('hidden-visually'));
+
+            if (State.mode === 'EDITOR' && State.viewDimension === '2D' && !State.conflictResolution && !isModalOpen && State.airwayDrawingPoints.length > 0) {
+                editorDrawingBanner.classList.remove('hidden-visually');
+                const count = State.airwayDrawingPoints.length;
+                if (editorDrawingStatus) {
+                    editorDrawingStatus.innerText = `Airway: ${count} pt${count === 1 ? '' : 's'}`;
+                }
+                if (btnDrawingClose) {
+                    const canFinish = count >= 2;
+                    btnDrawingClose.innerText = 'Finish Airway';
+                    btnDrawingClose.disabled = !canFinish;
+                    btnDrawingClose.classList.toggle('opacity-40', !canFinish);
+                    btnDrawingClose.classList.toggle('cursor-not-allowed', !canFinish);
+                    btnDrawingClose.classList.toggle('hover:bg-emerald-400', canFinish);
+                }
+                return;
+            }
+
             const shouldShow = State.mode === 'EDITOR' &&
                 State.viewDimension === '2D' &&
                 !State.conflictResolution &&
@@ -6737,6 +6993,7 @@
             }
             if (btnDrawingClose) {
                 const canClose = count >= 3;
+                btnDrawingClose.innerText = 'Close Shape';
                 btnDrawingClose.disabled = !canClose;
                 btnDrawingClose.classList.toggle('opacity-40', !canClose);
                 btnDrawingClose.classList.toggle('cursor-not-allowed', !canClose);
@@ -6747,6 +7004,7 @@
         function cancelActivePolygonDrawing() {
             if (State.conflictResolution) return;
             State.drawingPoints = [];
+            State.airwayDrawingPoints = [];
             State.selectedVertex = null;
             State.hoveredDrawingTarget = null;
             State.draggedDrawingPointIndex = null;
@@ -6757,6 +7015,10 @@
         }
 
         function closeActivePolygonDrawing() {
+            if (State.mode === 'EDITOR' && State.airwayDrawingPoints.length >= 2) {
+                finishAirwayDrawing();
+                return;
+            }
             if (State.mode !== 'EDITOR' || State.drawingPoints.length < 3) return;
             tooltip.classList.add('hidden-visually');
             showSectorModal();
@@ -6798,6 +7060,7 @@
             if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
             if (!modalSector.classList.contains('hidden-visually') ||
                 !modalRename.classList.contains('hidden-visually') ||
+                (modalMapElement && !modalMapElement.classList.contains('hidden-visually')) ||
                 !modalRouteAlt.classList.contains('hidden-visually') ||
                 !modalSettings.classList.contains('hidden-visually') ||
                 !modalAlert.classList.contains('hidden-visually') ||
@@ -6807,7 +7070,32 @@
                 (modalBlankMapPrompt && !modalBlankMapPrompt.classList.contains('hidden-visually')) ||
                 (modalDemoInfo && !modalDemoInfo.classList.contains('hidden-visually'))) return;
 
+            if (State.mode === 'SIM' && State.mapQuiz.active && State.mapQuiz.awaitingNext && (e.key === 'Enter' || e.code === 'Space')) {
+                e.preventDefault();
+                handleMapQuizFeedbackNext();
+                return;
+            }
+
+            if (State.mode === 'EDITOR' && State.airwayDrawingPoints.length > 0) {
+                if (e.key === 'Delete' || e.key === 'Backspace') {
+                    e.preventDefault();
+                    deleteLastDrawingPoint();
+                    return;
+                }
+                if (e.key === 'Enter' && State.airwayDrawingPoints.length >= 2) {
+                    e.preventDefault();
+                    finishAirwayDrawing();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelActivePolygonDrawing();
+                    return;
+                }
+            }
+
             if (e.key === 'Delete' && State.mode === 'EDITOR' && State.drawingPoints.length > 0) {
+
                 e.preventDefault();
                 deleteLastDrawingPoint();
                 return;
@@ -6874,6 +7162,17 @@
                 if (dist < minDist) {
                     minDist = dist;
                     State.snappedPoint = { x: startP.x, y: startP.y, px: sx, py: sy, type: 'CLOSE' };
+                }
+            }
+
+            if (!State.conflictResolution && State.editorDrawTool === 'AIRWAY' && State.airwayDrawingPoints.length >= 2 && !State.draggedVertex && !State.draggedMapElement && !State.isShiftDown) {
+                const lastP = State.airwayDrawingPoints[State.airwayDrawingPoints.length - 1];
+                const lx = lastP.x * State.worldW;
+                const ly = lastP.y * State.worldH;
+                const dist = Math.hypot(State.mouseX - lx, State.mouseY - ly);
+                if (dist < minDist) {
+                    minDist = dist;
+                    State.snappedPoint = { x: lastP.x, y: lastP.y, px: lx, py: ly, type: 'FINISH_AIRWAY' };
                 }
             }
 
@@ -6955,7 +7254,56 @@
                     }
                 }
 
+                // Also snap to visible Fixes, NAVAIDs, and Airway vertices/edges
+                for (let el of State.mapElements) {
+                    if (el.visible === false) continue;
+                    const isDraggedEl = State.draggedMapElement && State.draggedMapElement.element === el;
+                    if (el.type === 'fix' || el.type === 'navaid') {
+                        if (isDraggedEl) continue;
+                        if (State.snapMode === 'CORNERS' || State.snapMode === 'EDGES') {
+                            const px = el.x * State.worldW;
+                            const py = el.y * State.worldH;
+                            const distP = Math.hypot(State.mouseX - px, State.mouseY - py);
+                            if (distP < minDist) {
+                                minDist = distP;
+                                State.snappedPoint = { x: el.x, y: el.y, px, py, type: 'VERTEX' };
+                            }
+                        }
+                    } else if (el.type === 'airway' && Array.isArray(el.points)) {
+                        for (let i = 0; i < el.points.length; i++) {
+                            const p1 = el.points[i];
+                            const isDraggedPt = isDraggedEl && State.draggedMapElement.pointIndex === i;
+                            if (State.snapMode === 'CORNERS' && !isDraggedPt) {
+                                const px = p1.x * State.worldW;
+                                const py = p1.y * State.worldH;
+                                const distV = Math.hypot(State.mouseX - px, State.mouseY - py);
+                                if (distV < minDist) {
+                                    minDist = distV;
+                                    State.snappedPoint = { x: p1.x, y: p1.y, px, py, type: 'VERTEX' };
+                                }
+                            }
+                            if (i < el.points.length - 1) {
+                                const p2 = el.points[i + 1];
+                                const isSegMoving = isDraggedEl && (State.draggedMapElement.pointIndex === i || State.draggedMapElement.pointIndex === i + 1);
+                                if (!isSegMoving) {
+                                    const closestNorm = getClosestPointOnSegment(mousePt, p1, p2);
+                                    const cpx = closestNorm.x * State.worldW;
+                                    const cpy = closestNorm.y * State.worldH;
+                                    const distE = Math.hypot(State.mouseX - cpx, State.mouseY - cpy);
+                                    if (State.snapMode === 'EDGES' && distE < minDist) {
+                                        minDist = distE;
+                                        State.snappedPoint = { x: closestNorm.x, y: closestNorm.y, px: cpx, py: cpy, type: 'EDGE' };
+                                    } else if (State.snapMode === 'CORNERS' && distE <= initialSnapRadius) {
+                                        nearbyEdges.push({ p1, p2 });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 if (State.snapMode === 'CORNERS' && nearbyEdges.length > 1) {
+
                     for (let i = 0; i < nearbyEdges.length; i++) {
                         for (let j = i + 1; j < nearbyEdges.length; j++) {
                             const pt = getSegmentIntersection(
@@ -7052,6 +7400,47 @@
                     return;
                 }
 
+                if (State.draggedMapElement) {
+                    let targetX = State.snappedPoint ? State.snappedPoint.x : State.mouseX / State.worldW;
+                    let targetY = State.snappedPoint ? State.snappedPoint.y : State.mouseY / State.worldH;
+                    const el = State.draggedMapElement.element;
+                    if (el.type === 'fix' || el.type === 'navaid') {
+                        el.x = targetX;
+                        el.y = targetY;
+                    } else if (el.type === 'airway' && State.draggedMapElement.pointIndex !== null) {
+                        el.points[State.draggedMapElement.pointIndex] = { x: targetX, y: targetY };
+                    }
+                    canvas.style.cursor = 'grabbing';
+                    tooltip.classList.add('hidden-visually');
+                    draw();
+                    return;
+                }
+
+                if (State.editorDrawTool !== 'SECTOR' && !State.conflictResolution) {
+                    const isFinishingAirway = State.editorDrawTool === 'AIRWAY' && State.snappedPoint && State.snappedPoint.type === 'FINISH_AIRWAY';
+                    canvas.style.cursor = e.shiftKey ? 'grab' : (isFinishingAirway ? 'pointer' : 'crosshair');
+                    tooltip.classList.remove('hidden-visually');
+                    if (State.editorDrawTool === 'FIX') {
+                        tooltip.innerText = `Tool: Fix (Snap: ${formatSnapModeLabel()})\nLeft Click: Place Fix\nShift + Drag: Move / Pan`;
+                    } else if (State.editorDrawTool === 'NAVAID') {
+                        tooltip.innerText = `Tool: NAVAID (Snap: ${formatSnapModeLabel()})\nLeft Click: Place NAVAID\nShift + Drag: Move / Pan`;
+                    } else if (State.editorDrawTool === 'AIRWAY') {
+                        const cnt = State.airwayDrawingPoints.length;
+                        if (isFinishingAirway) {
+                            tooltip.innerText = `Left Click: Finish Airway (${cnt} pts)\nDelete: Undo • Right Click: Cancel`;
+                        } else {
+                            tooltip.innerText = cnt === 0
+                                ? `Tool: Airway (Snap: ${formatSnapModeLabel()})\nLeft Click: Set Start Point`
+                                : (cnt === 1
+                                    ? `Tool: Airway (1 pt)\nLeft Click: Add Next Waypoint\nDelete: Undo • Right Click: Cancel`
+                                    : `Tool: Airway (${cnt} pts)\nLeft Click: Add Waypoint\nClick Last Point / Enter: Finish Airway\nDelete: Undo • Right Click: Cancel`);
+                        }
+                    }
+                    positionTooltip(e);
+                    draw();
+                    return;
+                }
+
                 if (State.drawingPoints.length > 0 || State.snappedPoint || isHoveringVertex) {
                     draw();
                     
@@ -7140,6 +7529,10 @@
                     addCustomRouteWaypoint(x, y);
                     return;
                 }
+                if (State.mapQuiz.active && State.mapQuiz.mode === 'FIND' && !State.mapQuiz.awaitingNext && !State.mapQuiz.sessionComplete) {
+                    handleMapFindAttempt(x, y);
+                    return;
+                }
                 return;
             }
 
@@ -7213,12 +7606,31 @@
                     }
                 }
                 if (!clickedVertex) {
+                    const hitMapPt = findMapElementHandleAt(State.mouseX, State.mouseY, minDist);
+                    if (hitMapPt) {
+                        State.draggedMapElement = hitMapPt;
+                        canvas.style.cursor = 'grabbing';
+                        return;
+                    }
                     State.isDragging = true;
                     State.dragStartX = e.clientX;
                     State.dragStartY = e.clientY;
                     canvas.style.cursor = 'grabbing';
                     return;
                 }
+            }
+
+            if (State.editorDrawTool !== 'SECTOR') {
+                if (State.snappedPoint && State.snappedPoint.type === 'FINISH_AIRWAY') {
+                    finishAirwayDrawing();
+                    return;
+                }
+                if (State.snappedPoint && State.snappedPoint.type !== 'CLOSE') {
+                    x = State.snappedPoint.x;
+                    y = State.snappedPoint.y;
+                }
+                handleEditorMapElementPlacement(x, y);
+                return;
             }
 
             if (State.snappedPoint) {
@@ -7260,6 +7672,12 @@
                 canvas.style.cursor = 'crosshair';
                 saveSectors();
             }
+            if (State.draggedMapElement) {
+                State.draggedMapElement = null;
+                canvas.style.cursor = 'crosshair';
+                saveSectors();
+                draw();
+            }
             if (State.isDragging) {
                 State.isDragging = false;
                 canvas.style.cursor = 'crosshair';
@@ -7297,6 +7715,11 @@
         });
 
         canvas.addEventListener('dblclick', (e) => {
+            if (State.mode === 'EDITOR' && State.editorDrawTool === 'AIRWAY' && State.airwayDrawingPoints.length >= 2) {
+                e.preventDefault();
+                finishAirwayDrawing();
+                return;
+            }
             if (State.mode === 'SIM' && State.simState === 'DRAWING_ROUTE') {
                 if (State.customRoute && Array.isArray(State.customRoute.points) && State.customRoute.points.length >= 2) {
                     e.preventDefault();
@@ -7553,6 +7976,21 @@
 
                 if (State.mode === 'SIM' && State.simState === 'DRAWING_ROUTE') {
                     addCustomRouteWaypoint(x, y);
+                } else if (State.mode === 'SIM' && State.mapQuiz.active && State.mapQuiz.mode === 'FIND' && !State.mapQuiz.awaitingNext && !State.mapQuiz.sessionComplete) {
+                    handleMapFindAttempt(x, y);
+                } else if (State.mode === 'EDITOR' && State.editorDrawTool !== 'SECTOR' && !State.conflictResolution) {
+                    updateEditorSnapping();
+                    if (State.snappedPoint && State.snappedPoint.type === 'FINISH_AIRWAY') {
+                        State.snappedPoint = null;
+                        finishAirwayDrawing();
+                    } else {
+                        if (State.snappedPoint && State.snappedPoint.type !== 'CLOSE') {
+                            x = State.snappedPoint.x;
+                            y = State.snappedPoint.y;
+                        }
+                        State.snappedPoint = null;
+                        handleEditorMapElementPlacement(x, y);
+                    }
                 } else if (State.mode === 'EDITOR') {
                     const touchHitRadius = 22 / (State.scale * State.zoom);
 
@@ -9184,6 +9622,7 @@
         }
 
         function generateScenario() {
+            stopMapQuiz();
             const activeVolumes = getActiveAirspaceVolumes();
             if (activeVolumes.length === 0) {
                 customAlert('Please define at least one active airspace volume in the Editor before starting a scenario.');
@@ -9347,6 +9786,7 @@
         }
 
         window.generatePointProbe = function() {
+            stopMapQuiz();
             const activeVolumes = getActiveAirspaceVolumes();
             if (activeVolumes.length === 0) {
                 customAlert('Please define at least one active airspace volume in the Editor before starting a Point Probe.');
@@ -9579,7 +10019,9 @@
 
         btnRouteUndo?.addEventListener('click', undoLastRoutePoint);
         btnRouteCancel?.addEventListener('click', cancelCustomRouteDrawing);
+        btnRouteFinish?.addEventListener('click', finishCustomRouteDrawing);
         window.startDrawRouteMode = function() {
+            stopMapQuiz();
             if (State.viewDimension === '3D') {
                 setViewDimension('2D');
             }
@@ -9988,6 +10430,945 @@
                 ThreeApp.updateFlightVisuals();
             }
         });
+
+        // =========================================================================
+        // --- Map Elements (Fixes, Airways, NAVAIDs) & Identify / Find Modes ---
+        // =========================================================================
+        function getDefaultMapElementColor(type) {
+            if (type === 'airway') return '#10b981';
+            if (type === 'navaid') return '#f59e0b';
+            return '#38bdf8';
+        }
+
+        function getNextMapElementName(type) {
+            const prefix = type === 'airway' ? 'AIRWAY' : (type === 'navaid' ? 'NAVAID' : 'FIX');
+            const existing = new Set(State.mapElements.map(e => String(e.name || '').trim().toUpperCase()));
+            let n = 1;
+            while (existing.has(`${prefix} ${n}`)) n++;
+            return `${prefix} ${n}`;
+        }
+
+        function setEditorDrawTool(tool) {
+            State.editorDrawTool = tool;
+            State.drawingPoints = [];
+            State.airwayDrawingPoints = [];
+            State.snappedPoint = null;
+            tooltip.classList.add('hidden-visually');
+
+            const inactiveCls = 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            if (btnToolSector) btnToolSector.className = tool === 'SECTOR'
+                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow'
+                : inactiveCls;
+            if (btnToolFix) btnToolFix.className = tool === 'FIX'
+                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-sky-400 text-slate-950 shadow'
+                : inactiveCls;
+            if (btnToolAirway) btnToolAirway.className = tool === 'AIRWAY'
+                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-emerald-400 text-slate-950 shadow'
+                : inactiveCls;
+            if (btnToolNavaid) btnToolNavaid.className = tool === 'NAVAID'
+                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-amber-400 text-slate-950 shadow'
+                : inactiveCls;
+
+            updateEditorDrawingBannerUI();
+            draw();
+        }
+
+        btnToolSector?.addEventListener('click', () => setEditorDrawTool('SECTOR'));
+        btnToolFix?.addEventListener('click', () => setEditorDrawTool('FIX'));
+        btnToolAirway?.addEventListener('click', () => setEditorDrawTool('AIRWAY'));
+        btnToolNavaid?.addEventListener('click', () => setEditorDrawTool('NAVAID'));
+
+        function handleEditorMapElementPlacement(x, y) {
+            if (State.editorDrawTool === 'FIX') {
+                openMapElementModal({ isNew: true, type: 'fix', x, y });
+            } else if (State.editorDrawTool === 'NAVAID') {
+                openMapElementModal({ isNew: true, type: 'navaid', x, y });
+            } else if (State.editorDrawTool === 'AIRWAY') {
+                const pts = State.airwayDrawingPoints;
+                if (pts.length > 0) {
+                    const last = pts[pts.length - 1];
+                    const pxDist = Math.hypot((x - last.x) * State.worldW, (y - last.y) * State.worldH);
+                    const finishHitRadius = (State.lastInputWasTouch ? 22 : 16) / (State.scale * State.zoom);
+                    if (pxDist <= finishHitRadius) {
+                        if (pts.length >= 2) finishAirwayDrawing();
+                        return;
+                    }
+                }
+                pts.push({ x, y });
+                updateEditorDrawingBannerUI();
+                draw();
+            }
+        }
+
+        function finishAirwayDrawing() {
+            if (State.airwayDrawingPoints.length < 2) return;
+            const pts = State.airwayDrawingPoints.map(p => ({ ...p }));
+            tooltip.classList.add('hidden-visually');
+            openMapElementModal({ isNew: true, type: 'airway', points: pts });
+        }
+
+        function openMapElementModal(context) {
+            State.editingMapElementContext = context;
+            const typeLabel = context.type === 'airway' ? 'Airway' : (context.type === 'navaid' ? 'NAVAID' : 'Fix');
+            if (context.isNew) {
+                modalMapElTitle.innerText = `Define ${typeLabel}`;
+                iMapElName.value = getNextMapElementName(context.type);
+                iMapElColor.value = getDefaultMapElementColor(context.type);
+            } else {
+                const el = State.mapElements.find(m => m.id === context.id);
+                if (!el) return;
+                modalMapElTitle.innerText = `Edit ${typeLabel}: ${el.name}`;
+                iMapElName.value = el.name || '';
+                iMapElColor.value = el.color || getDefaultMapElementColor(el.type);
+            }
+            modalMapElement.classList.remove('hidden-visually');
+            updateEditorDrawingBannerUI();
+            iMapElName.focus();
+            iMapElName.select();
+        }
+
+        function closeMapElementModal() {
+            modalMapElement.classList.add('hidden-visually');
+            if (State.editingMapElementContext && State.editingMapElementContext.isNew && State.editingMapElementContext.type === 'airway') {
+                State.airwayDrawingPoints = [];
+            }
+            State.editingMapElementContext = null;
+            updateEditorDrawingBannerUI();
+            draw();
+        }
+
+        btnCancelMapEl?.addEventListener('click', closeMapElementModal);
+
+        iMapElName?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                btnSaveMapEl?.click();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                closeMapElementModal();
+            }
+        });
+
+        btnSaveMapEl?.addEventListener('click', () => {
+            const ctxObj = State.editingMapElementContext;
+            if (!ctxObj) return;
+            const name = iMapElName.value.trim();
+            if (!name) {
+                customAlert('Please enter an identifier / name.');
+                return;
+            }
+            const color = iMapElColor.value || getDefaultMapElementColor(ctxObj.type);
+
+            if (ctxObj.isNew) {
+                const newEl = {
+                    id: generateId(),
+                    type: ctxObj.type,
+                    name,
+                    color,
+                    visible: true
+                };
+                if (ctxObj.type === 'airway') {
+                    newEl.points = ctxObj.points.map(p => ({ ...p }));
+                    State.airwayDrawingPoints = [];
+                } else {
+                    newEl.x = ctxObj.x;
+                    newEl.y = ctxObj.y;
+                }
+                State.mapElements.push(newEl);
+            } else {
+                const existing = State.mapElements.find(m => m.id === ctxObj.id);
+                if (existing) {
+                    existing.name = name;
+                    existing.color = color;
+                }
+            }
+
+            State.editingMapElementContext = null;
+            modalMapElement.classList.add('hidden-visually');
+            saveSectors();
+            updateEditorDrawingBannerUI();
+            draw();
+        });
+
+        function findMapElementHandleAt(mouseX, mouseY, tolWorld) {
+            for (let el of State.mapElements) {
+                if (el.visible === false) continue;
+                if (el.type === 'fix' || el.type === 'navaid') {
+                    if (Math.hypot(mouseX - el.x * State.worldW, mouseY - el.y * State.worldH) < tolWorld) {
+                        return { element: el, pointIndex: null };
+                    }
+                } else if (el.type === 'airway' && Array.isArray(el.points)) {
+                    for (let i = 0; i < el.points.length; i++) {
+                        if (Math.hypot(mouseX - el.points[i].x * State.worldW, mouseY - el.points[i].y * State.worldH) < tolWorld) {
+                            return { element: el, pointIndex: i };
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+
+        function getMapElementCenterNorm(el) {
+            if (el.type === 'fix' || el.type === 'navaid') return { x: el.x, y: el.y };
+            const pts = el.points || [];
+            if (!pts.length) return { x: 0.5, y: 0.5 };
+            const mid = Math.floor(pts.length / 2);
+            if (pts.length % 2 === 1) return { x: pts[mid].x, y: pts[mid].y };
+            return { x: (pts[mid - 1].x + pts[mid].x) / 2, y: (pts[mid - 1].y + pts[mid].y) / 2 };
+        }
+
+        function hitTestMapElementNorm(el, normPt) {
+            const px = normPt.x * State.worldW;
+            const py = normPt.y * State.worldH;
+            const tolPoint = 24 / (State.scale * State.zoom);
+            const tolLine = 18 / (State.scale * State.zoom);
+            if (el.type === 'fix' || el.type === 'navaid') {
+                return Math.hypot(px - el.x * State.worldW, py - el.y * State.worldH) <= tolPoint;
+            }
+            if (el.type === 'airway' && Array.isArray(el.points) && el.points.length >= 2) {
+                for (let i = 0; i < el.points.length - 1; i++) {
+                    const a = { x: el.points[i].x * State.worldW, y: el.points[i].y * State.worldH };
+                    const b = { x: el.points[i + 1].x * State.worldW, y: el.points[i + 1].y * State.worldH };
+                    const closest = getClosestPointOnSegment({ x: px, y: py }, a, b);
+                    if (Math.hypot(px - closest.x, py - closest.y) <= tolLine) return true;
+                }
+            }
+            return false;
+        }
+
+        function drawActiveAirwayPreview() {
+            const pts = State.airwayDrawingPoints;
+            if (!pts || pts.length === 0) return;
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x * State.worldW, pts[0].y * State.worldH);
+            for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pts[i].x * State.worldW, pts[i].y * State.worldH);
+            }
+            if (!State.lastInputWasTouch) {
+                const tx = State.snappedPoint ? State.snappedPoint.px : State.mouseX;
+                const ty = State.snappedPoint ? State.snappedPoint.py : State.mouseY;
+                ctx.lineTo(tx, ty);
+            }
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2.4 / State.zoom;
+            ctx.setLineDash([6 / State.zoom, 4 / State.zoom]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            pts.forEach((p, idx) => {
+                const isLastFinishable = pts.length >= 2 && idx === pts.length - 1;
+                const isHoverFinish = isLastFinishable && State.snappedPoint && State.snappedPoint.type === 'FINISH_AIRWAY';
+                ctx.beginPath();
+                ctx.arc(p.x * State.worldW, p.y * State.worldH, (isHoverFinish ? 6.5 : (isLastFinishable ? 5.5 : (idx === 0 ? 5 : 4))) / State.zoom, 0, Math.PI * 2);
+                ctx.fillStyle = isLastFinishable ? '#f59e0b' : (idx === 0 ? '#10b981' : '#38bdf8');
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = (isHoverFinish ? 2 : 1.2) / State.zoom;
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function drawMapElements() {
+            if (!State.mapElements || State.mapElements.length === 0) return;
+            const inMapQuiz = State.mode === 'SIM' && State.mapQuiz.active;
+            const isSimFlightMode = State.mode === 'SIM' && !inMapQuiz;
+            const showLabelsGlobal = State.mode === 'EDITOR'
+                ? true
+                : (inMapQuiz ? State.mapQuiz.studyPeek : false);
+
+            let activeTargetId = null;
+            if (inMapQuiz && !State.mapQuiz.sessionComplete && State.mapQuiz.queue.length > 0) {
+                if (State.mapQuiz.mode === 'IDENTIFY') {
+                    activeTargetId = State.mapQuiz.queue[State.mapQuiz.currentIndex];
+                } else if (State.mapQuiz.mode === 'FIND' && State.mapQuiz.awaitingNext) {
+                    activeTargetId = State.mapQuiz.queue[State.mapQuiz.currentIndex];
+                }
+            }
+
+            const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.006);
+            const fontSize = State.settings.sectorFontSize2D;
+
+            // Render airways first, then fixes and NAVAIDs on top
+            const ordered = [
+                ...State.mapElements.filter(e => e.type === 'airway'),
+                ...State.mapElements.filter(e => e.type === 'fix' || e.type === 'navaid')
+            ];
+
+            ordered.forEach(el => {
+                if (State.mode === 'EDITOR' && el.visible === false) return;
+                if (isSimFlightMode && el.visible === false) return;
+
+                const isHovered = State.mode === 'EDITOR' && State.hoveredMapElementId === el.id;
+                const isTarget = activeTargetId === el.id;
+                const isFindReveal = inMapQuiz && State.mapQuiz.mode === 'FIND' && State.mapQuiz.awaitingNext && isTarget;
+                const isIdentifyReveal = inMapQuiz && State.mapQuiz.mode === 'IDENTIFY' && State.mapQuiz.awaitingNext && isTarget;
+
+                const baseColor = el.color || getDefaultMapElementColor(el.type);
+                const strokeColor = isFindReveal ? '#10b981' : (isTarget ? '#38bdf8' : (isHovered ? '#ffffff' : baseColor));
+
+                ctx.save();
+                if (el.type === 'airway' && Array.isArray(el.points) && el.points.length >= 2) {
+                    ctx.beginPath();
+                    ctx.moveTo(el.points[0].x * State.worldW, el.points[0].y * State.worldH);
+                    for (let i = 1; i < el.points.length; i++) {
+                        ctx.lineTo(el.points[i].x * State.worldW, el.points[i].y * State.worldH);
+                    }
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = (isTarget ? (4.0 + pulse * 1.4) : (isHovered ? 3.4 : 2.2)) / State.zoom;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    if (isTarget) {
+                        ctx.shadowColor = strokeColor;
+                        ctx.shadowBlur = 14;
+                    }
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    if (State.mode === 'EDITOR') {
+                        el.points.forEach(p => {
+                            ctx.beginPath();
+                            ctx.arc(p.x * State.worldW, p.y * State.worldH, (isHovered ? 4.5 : 3) / State.zoom, 0, Math.PI * 2);
+                            ctx.fillStyle = isHovered ? '#ffffff' : strokeColor;
+                            ctx.fill();
+                        });
+                    }
+                } else if (el.type === 'fix') {
+                    const px = el.x * State.worldW;
+                    const py = el.y * State.worldH;
+                    const r = (isTarget ? 9 : (isHovered ? 8 : 6.5)) / State.zoom;
+
+                    if (isTarget) {
+                        ctx.beginPath();
+                        ctx.arc(px, py, (14 + pulse * 8) / State.zoom, 0, Math.PI * 2);
+                        ctx.strokeStyle = strokeColor;
+                        ctx.globalAlpha = 0.6;
+                        ctx.lineWidth = 2 / State.zoom;
+                        ctx.stroke();
+                        ctx.globalAlpha = 1;
+                    }
+
+                    ctx.beginPath();
+                    ctx.moveTo(px, py - r);
+                    ctx.lineTo(px + r * 0.9, py + r * 0.75);
+                    ctx.lineTo(px - r * 0.9, py + r * 0.75);
+                    ctx.closePath();
+                    ctx.fillStyle = (isTarget || isHovered) ? strokeColor : '#020617';
+                    ctx.fill();
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 2 / State.zoom;
+                    ctx.stroke();
+                } else if (el.type === 'navaid') {
+                    const px = el.x * State.worldW;
+                    const py = el.y * State.worldH;
+                    const r = (isTarget ? 10 : (isHovered ? 9 : 7.5)) / State.zoom;
+
+                    if (isTarget) {
+                        ctx.beginPath();
+                        ctx.arc(px, py, (15 + pulse * 8) / State.zoom, 0, Math.PI * 2);
+                        ctx.strokeStyle = strokeColor;
+                        ctx.globalAlpha = 0.6;
+                        ctx.lineWidth = 2 / State.zoom;
+                        ctx.stroke();
+                        ctx.globalAlpha = 1;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, r, 0, Math.PI * 2);
+                    ctx.fillStyle = '#020617';
+                    ctx.fill();
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 2 / State.zoom;
+                    ctx.stroke();
+
+                    // Crosshair ticks
+                    const tick = r * 1.45;
+                    ctx.beginPath();
+                    ctx.moveTo(px - tick, py); ctx.lineTo(px - r * 0.65, py);
+                    ctx.moveTo(px + r * 0.65, py); ctx.lineTo(px + tick, py);
+                    ctx.moveTo(px, py - tick); ctx.lineTo(px, py - r * 0.65);
+                    ctx.moveTo(px, py + r * 0.65); ctx.lineTo(px, py + tick);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(px, py, r * 0.35, 0, Math.PI * 2);
+                    ctx.fillStyle = strokeColor;
+                    ctx.fill();
+                }
+
+                // Draw Label
+                if (showLabelsGlobal || isFindReveal || isIdentifyReveal || isHovered) {
+                    const center = getMapElementCenterNorm(el);
+                    const cx = center.x * State.worldW;
+                    const cy = center.y * State.worldH;
+                    const offsetY = (el.type === 'fix' || el.type === 'navaid') ? (-16 / State.zoom) : 0;
+
+                    ctx.save();
+                    ctx.translate(cx, cy + offsetY);
+                    ctx.scale(1 / State.zoom, 1 / State.zoom);
+                    const labelPx = (isTarget || isHovered) ? fontSize + 2 : fontSize;
+                    ctx.font = `bold ${labelPx}px "JetBrains Mono", monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const text = el.name || 'UNNAMED';
+
+                    if (State.settings.textHalo) {
+                        ctx.strokeStyle = 'rgba(2, 6, 23, 0.94)';
+                        ctx.lineWidth = 4;
+                        ctx.lineJoin = 'round';
+                        ctx.strokeText(text, 0, 0);
+                    }
+                    ctx.fillStyle = (isTarget || isHovered) ? '#ffffff' : baseColor;
+                    ctx.fillText(text, 0, 0);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function drawMapFindFeedbackOverlay() {
+            const click = State.mapQuiz.lastClickNorm;
+            const res = State.mapQuiz.lastResult;
+            if (!click || !res) return;
+            const target = State.mapElements.find(m => m.id === res.targetId);
+            const cx = click.x * State.worldW;
+            const cy = click.y * State.worldH;
+
+            ctx.save();
+            if (res.correct) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 16 / State.zoom, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+                ctx.fill();
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 2.5 / State.zoom;
+                ctx.stroke();
+            } else {
+                if (target) {
+                    const tc = getMapElementCenterNorm(target);
+                    ctx.beginPath();
+                    ctx.setLineDash([6 / State.zoom, 5 / State.zoom]);
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(tc.x * State.worldW, tc.y * State.worldH);
+                    ctx.strokeStyle = '#f43f5e';
+                    ctx.lineWidth = 2 / State.zoom;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+                const s = 7 / State.zoom;
+                ctx.strokeStyle = '#f43f5e';
+                ctx.lineWidth = 2.8 / State.zoom;
+                ctx.beginPath();
+                ctx.moveTo(cx - s, cy - s); ctx.lineTo(cx + s, cy + s);
+                ctx.moveTo(cx + s, cy - s); ctx.lineTo(cx - s, cy + s);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // --- Editor Sidebar List for Fixes, Airways & NAVAIDs ---
+        window.toggleMapElementsCollapse = function() {
+            State.collapsedMapElements = !State.collapsedMapElements;
+            renderMapElementsList();
+        };
+
+        window.toggleAllMapElementsVisibility = function() {
+            if (State.mapElements.length === 0) return;
+            const anyVis = State.mapElements.some(e => e.visible !== false);
+            State.mapElements.forEach(e => { e.visible = !anyVis; });
+            renderMapElementsList();
+            draw();
+        };
+
+        window.toggleMapElementVisibility = function(id) {
+            const el = State.mapElements.find(m => m.id === id);
+            if (!el) return;
+            el.visible = el.visible === false ? true : false;
+            renderMapElementsList();
+            draw();
+        };
+
+        window.deleteMapElement = function(id) {
+            const el = State.mapElements.find(m => m.id === id);
+            if (!el) return;
+            const label = el.type === 'airway' ? 'Airway' : (el.type === 'navaid' ? 'NAVAID' : 'Fix');
+            customConfirm(
+                `Delete ${label}?`,
+                `Are you sure you want to delete "${el.name}"?`,
+                () => {
+                    State.mapElements = State.mapElements.filter(m => m.id !== id);
+                    if (State.hoveredMapElementId === id) State.hoveredMapElementId = null;
+                    saveSectors();
+                    draw();
+                }
+            );
+        };
+
+        function renderMapElementsList() {
+            if (!catHeaderMapElements || !mapElementsListDiv) return;
+            const list = State.mapElements;
+            const isCollapsed = !!State.collapsedMapElements;
+            const anyVis = list.length === 0 || list.some(e => e.visible !== false);
+
+            catHeaderMapElements.innerHTML = `
+                <div class="flex items-center gap-1.5 flex-1 min-w-0">
+                    <button type="button" onclick="toggleMapElementsCollapse()" class="flex items-center gap-1.5 text-xs font-semibold text-sky-400 uppercase tracking-wider hover:brightness-125 transition-all text-left truncate">
+                        <svg class="w-3.5 h-3.5 transition-transform duration-150 flex-shrink-0 ${isCollapsed ? '-rotate-90' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path></svg>
+                        <span class="truncate">Fixes / Airways / NAVAIDs</span>
+                        <span class="text-[10px] font-mono px-1.5 py-0.2 bg-slate-800 text-slate-300 rounded-full border border-slate-700">${list.length}</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1">
+                    ${list.length > 0 ? `
+                        <button type="button" onclick="toggleAllMapElementsVisibility()" class="p-1 rounded hover:bg-slate-800 ${anyVis ? 'text-emerald-400 hover:text-emerald-300' : 'text-slate-500 hover:text-slate-300'} transition-colors" title="${anyVis ? 'Hide all map features' : 'Show all map features'}">
+                            ${getEyeIconSvg(anyVis, 'w-3.5 h-3.5')}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+
+            mapElementsListDiv.classList.toggle('hidden-visually', isCollapsed);
+            mapElementsListDiv.innerHTML = '';
+
+            if (list.length === 0) {
+                mapElementsListDiv.innerHTML = '<span class="text-xs text-slate-500 italic block px-1 py-1">Select Fix, Airway, or NAVAID above to draw.</span>';
+                return;
+            }
+
+            list.forEach(el => {
+                const isVis = el.visible !== false;
+                const badgeMap = {
+                    fix: { tag: 'FIX', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' },
+                    airway: { tag: 'AWY', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+                    navaid: { tag: 'NAV', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' }
+                };
+                const badge = badgeMap[el.type] || badgeMap.fix;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500/50 px-2 py-1.5 rounded cursor-pointer transition-all ${isVis ? '' : 'opacity-50'}`;
+                row.title = 'Hover to highlight • Click to edit';
+
+                row.addEventListener('mouseenter', () => {
+                    State.hoveredMapElementId = el.id;
+                    draw();
+                });
+                row.addEventListener('mouseleave', () => {
+                    if (State.hoveredMapElementId === el.id) {
+                        State.hoveredMapElementId = null;
+                        draw();
+                    }
+                });
+                row.addEventListener('click', () => openMapElementModal({ isNew: false, type: el.type, id: el.id }));
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color:${el.color || getDefaultMapElementColor(el.type)};"></span>
+                        <span class="px-1 py-0.2 rounded border text-[9px] font-bold flex-shrink-0 ${badge.cls}">${badge.tag}</span>
+                        <span class="text-xs font-mono font-semibold text-slate-200 truncate ${isVis ? '' : 'line-through'}">${el.name}</span>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()">
+                        <button type="button" onclick="toggleMapElementVisibility('${el.id}')" class="p-1 rounded hover:bg-slate-700 ${isVis ? 'text-emerald-400' : 'text-slate-500'} transition-colors" title="${isVis ? 'Hide on map' : 'Show on map'}">
+                            ${getEyeIconSvg(isVis, 'w-3 h-3')}
+                        </button>
+                        <button type="button" onclick="deleteMapElement('${el.id}')" class="p-1 rounded hover:bg-slate-700 text-slate-400 hover:text-red-400 transition-colors" title="Delete">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                `;
+                mapElementsListDiv.appendChild(row);
+            });
+        }
+
+        // --- Identify & Find Test Modes ---
+        function startMapQuizPulseLoop() {
+            cancelAnimationFrame(State.mapQuiz.animFrameId);
+            const tick = () => {
+                if (!State.mapQuiz.active || State.mode !== 'SIM') return;
+                draw();
+                State.mapQuiz.animFrameId = requestAnimationFrame(tick);
+            };
+            State.mapQuiz.animFrameId = requestAnimationFrame(tick);
+        }
+
+        function stopMapQuiz() {
+            if (!State.mapQuiz.active) return;
+            State.mapQuiz.active = false;
+            State.mapQuiz.awaitingNext = false;
+            State.mapQuiz.lastClickNorm = null;
+            State.mapQuiz.lastResult = null;
+            cancelAnimationFrame(State.mapQuiz.animFrameId);
+            mapQuizContainer?.classList.add('hidden-visually');
+            mapFindPrompt?.classList.add('hidden-visually');
+            draw();
+        }
+
+        function startMapQuiz(mode, onlyIds = null) {
+            if (State.mapElements.length === 0) {
+                customAlert('Please draw at least one Fix, Airway, or NAVAID in Editor mode before starting an Identify or Find drill.');
+                return;
+            }
+            if (State.viewDimension === '3D') {
+                setViewDimension('2D');
+            }
+            disableCrossSectionView();
+            stopSimulation();
+
+            const mq = State.mapQuiz;
+            mq.active = true;
+            mq.mode = mode;
+
+            // Ensure at least one active type has items
+            const hasActiveMatch = State.mapElements.some(e => mq.activeTypes[e.type]);
+            if (!hasActiveMatch) {
+                mq.activeTypes = { fix: true, airway: true, navaid: true };
+            }
+
+            const pool = State.mapElements.filter(el => {
+                if (onlyIds) return onlyIds.has(el.id);
+                return Boolean(mq.activeTypes[el.type]);
+            });
+
+            const ids = pool.map(e => e.id);
+            for (let i = ids.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [ids[i], ids[j]] = [ids[j], ids[i]];
+            }
+
+            mq.queue = ids;
+            mq.currentIndex = 0;
+            mq.correctCount = 0;
+            mq.answeredCount = 0;
+            mq.streak = 0;
+            if (!onlyIds) mq.missedIds.clear();
+            mq.awaitingNext = false;
+            mq.sessionComplete = ids.length === 0;
+            mq.lastClickNorm = null;
+            mq.lastResult = null;
+
+            if (isMobileView()) {
+                setSidebarCollapsed(true);
+            }
+
+            mapQuizContainer?.classList.remove('hidden-visually');
+            updateMapQuizUI();
+            startMapQuizPulseLoop();
+        }
+
+        btnSimIdentify?.addEventListener('click', () => startMapQuiz('IDENTIFY'));
+        btnSimFind?.addEventListener('click', () => startMapQuiz('FIND'));
+
+        document.getElementById('btn-map-quiz-close')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            stopMapQuiz();
+        });
+
+        document.getElementById('btn-map-quiz-peek')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            State.mapQuiz.studyPeek = !State.mapQuiz.studyPeek;
+            const btn = document.getElementById('btn-map-quiz-peek');
+            if (btn) {
+                btn.className = State.mapQuiz.studyPeek
+                    ? 'px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-sky-400 bg-sky-500/20 text-sky-300 transition-colors'
+                    : 'px-2 py-0.5 rounded text-[10px] font-bold uppercase border border-slate-700 bg-slate-900 text-slate-300 hover:text-white transition-colors';
+            }
+            draw();
+        });
+
+        document.getElementById('btn-mq-retry-missed')?.addEventListener('click', () => {
+            if (State.mapQuiz.missedIds.size > 0) {
+                startMapQuiz(State.mapQuiz.mode, new Set(State.mapQuiz.missedIds));
+            }
+        });
+
+        document.getElementById('btn-mq-mode-pills')?.addEventListener('click', () => {
+            State.mapQuiz.inputMode = 'PILLS';
+            updateMapQuizUI();
+        });
+
+        document.getElementById('btn-mq-mode-type')?.addEventListener('click', () => {
+            State.mapQuiz.inputMode = 'TYPE';
+            updateMapQuizUI();
+            setTimeout(() => document.getElementById('mq-type-input')?.focus(), 20);
+        });
+
+        document.getElementById('btn-mq-type-submit')?.addEventListener('click', submitMapQuizTypedAnswer);
+        document.getElementById('mq-type-input')?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitMapQuizTypedAnswer();
+            }
+        });
+
+        document.getElementById('btn-mq-feedback-next')?.addEventListener('click', handleMapQuizFeedbackNext);
+
+        function normalizeMapAnswer(str) {
+            return String(str || '').trim().toUpperCase().replace(/\s+/g, ' ');
+        }
+
+        function submitMapQuizTypedAnswer() {
+            const inp = document.getElementById('mq-type-input');
+            if (!inp) return;
+            const val = inp.value.trim();
+            if (!val || State.mapQuiz.awaitingNext || State.mapQuiz.sessionComplete) return;
+            submitMapIdentifyAnswer(val);
+            inp.value = '';
+        }
+
+        function submitMapIdentifyAnswer(submitted) {
+            const mq = State.mapQuiz;
+            if (!mq.active || mq.awaitingNext || mq.sessionComplete) return;
+            const target = State.mapElements.find(m => m.id === mq.queue[mq.currentIndex]);
+            if (!target) return;
+
+            const correct = normalizeMapAnswer(submitted) === normalizeMapAnswer(target.name);
+            recordMapQuizOutcome(correct, target, submitted);
+        }
+
+        function handleMapFindAttempt(normX, normY) {
+            const mq = State.mapQuiz;
+            if (!mq.active || mq.mode !== 'FIND' || mq.awaitingNext || mq.sessionComplete) return;
+            const target = State.mapElements.find(m => m.id === mq.queue[mq.currentIndex]);
+            if (!target) return;
+
+            const clickNorm = { x: normX, y: normY };
+            const correct = hitTestMapElementNorm(target, clickNorm);
+            mq.lastClickNorm = clickNorm;
+            mq.lastResult = { correct, targetId: target.id };
+            recordMapQuizOutcome(correct, target, null);
+        }
+
+        function recordMapQuizOutcome(correct, target, submitted) {
+            const mq = State.mapQuiz;
+            mq.answeredCount++;
+            if (correct) {
+                mq.correctCount++;
+                mq.streak++;
+            } else {
+                mq.streak = 0;
+                mq.missedIds.add(target.id);
+            }
+            mq.awaitingNext = true;
+
+            const box = document.getElementById('mq-feedback-box');
+            const statusEl = document.getElementById('mq-feedback-status');
+            const bodyEl = document.getElementById('mq-feedback-body');
+            const nextBtn = document.getElementById('btn-mq-feedback-next');
+
+            const isLast = mq.currentIndex >= mq.queue.length - 1;
+            box.className = `p-3 rounded border space-y-2 ${correct ? 'bg-emerald-950/50 border-emerald-500/70' : 'bg-rose-950/50 border-rose-500/70'}`;
+            statusEl.className = `text-xs font-bold uppercase tracking-wider ${correct ? 'text-emerald-400' : 'text-rose-400'}`;
+            statusEl.innerText = correct ? '✓ Correct' : '✕ Incorrect';
+
+            const typeLabel = target.type === 'airway' ? 'Airway' : (target.type === 'navaid' ? 'NAVAID' : 'Fix');
+            let msgHtml = '';
+            if (mq.mode === 'IDENTIFY') {
+                msgHtml = correct
+                    ? `Identified <strong class="font-mono text-white">${target.name}</strong> (${typeLabel}).`
+                    : `Submitted <strong class="font-mono text-rose-300">${submitted}</strong> &middot; Correct: <strong class="font-mono text-white">${target.name}</strong> (${typeLabel}).`;
+            } else {
+                msgHtml = correct
+                    ? `Located <strong class="font-mono text-white">${target.name}</strong> (${typeLabel}).`
+                    : `Missed <strong class="font-mono text-white">${target.name}</strong> (${typeLabel}) &mdash; revealed in green on the map.`;
+            }
+            bodyEl.innerHTML = msgHtml;
+
+            nextBtn.innerText = isLast
+                ? 'View Summary'
+                : (mq.mode === 'IDENTIFY' ? 'Next Identify' : 'Next Find');
+
+            updateMapQuizUI();
+            draw();
+        }
+
+        function handleMapQuizFeedbackNext() {
+            const mq = State.mapQuiz;
+            if (!mq.active) return;
+
+            if (mq.sessionComplete) {
+                if (mq.missedIds.size > 0) {
+                    startMapQuiz(mq.mode, new Set(mq.missedIds));
+                } else {
+                    startMapQuiz(mq.mode);
+                }
+                return;
+            }
+
+            if (mq.currentIndex >= mq.queue.length - 1) {
+                mq.sessionComplete = true;
+                mq.awaitingNext = true;
+                const pct = mq.answeredCount ? Math.round((mq.correctCount / mq.answeredCount) * 100) : 0;
+                const box = document.getElementById('mq-feedback-box');
+                const statusEl = document.getElementById('mq-feedback-status');
+                const bodyEl = document.getElementById('mq-feedback-body');
+                const nextBtn = document.getElementById('btn-mq-feedback-next');
+
+                box.className = 'p-3 rounded border space-y-2 bg-sky-950/50 border-sky-500/70';
+                statusEl.className = 'text-xs font-bold uppercase tracking-wider text-sky-400';
+                statusEl.innerText = 'Session Complete';
+                bodyEl.innerHTML = `Score: <strong class="font-mono text-white">${mq.correctCount} / ${mq.answeredCount}</strong> (${pct}%).${mq.missedIds.size > 0 ? ` ${mq.missedIds.size} item(s) missed.` : ' Perfect run!'}`;
+                nextBtn.innerText = mq.missedIds.size > 0 ? 'Retry Missed' : (mq.mode === 'IDENTIFY' ? 'New Identify Session' : 'New Find Session');
+                updateMapQuizUI();
+                return;
+            }
+
+            mq.currentIndex++;
+            mq.awaitingNext = false;
+            mq.lastClickNorm = null;
+            mq.lastResult = null;
+            document.getElementById('mq-feedback-box')?.classList.add('hidden-visually');
+            updateMapQuizUI();
+            draw();
+            if (mq.mode === 'IDENTIFY' && mq.inputMode === 'TYPE') {
+                setTimeout(() => document.getElementById('mq-type-input')?.focus(), 20);
+            }
+        }
+
+        function updateMapQuizUI() {
+            const mq = State.mapQuiz;
+            if (!mq.active) return;
+
+            if (mapQuizTitle) {
+                mapQuizTitle.innerText = mq.mode === 'IDENTIFY' ? 'IDENTIFY DRILL' : 'FIND DRILL';
+            }
+
+            // Metrics
+            const total = mq.queue.length;
+            const cur = Math.min(mq.currentIndex + (mq.awaitingNext ? 1 : 0), total);
+            const progEl = document.getElementById('mq-hud-progress');
+            const accEl = document.getElementById('mq-hud-accuracy');
+            const streakEl = document.getElementById('mq-hud-streak');
+            const retryBtn = document.getElementById('btn-mq-retry-missed');
+
+            if (progEl) progEl.innerText = `${cur}/${total}`;
+            if (accEl) accEl.innerText = mq.answeredCount ? `${Math.round((mq.correctCount / mq.answeredCount) * 100)}%` : '--%';
+            if (streakEl) streakEl.innerText = String(mq.streak);
+            if (retryBtn) retryBtn.classList.toggle('hidden-visually', mq.missedIds.size === 0);
+
+            // Type Filter Chips
+            const filterWrap = document.getElementById('mq-type-filters');
+            if (filterWrap) {
+                filterWrap.innerHTML = '';
+                [
+                    { key: 'fix', label: 'Fixes' },
+                    { key: 'airway', label: 'Airways' },
+                    { key: 'navaid', label: 'NAVAIDs' }
+                ].forEach(t => {
+                    const count = State.mapElements.filter(e => e.type === t.key).length;
+                    const active = Boolean(mq.activeTypes[t.key]);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.disabled = count === 0;
+                    chip.className = `px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border transition-colors ${
+                        count === 0
+                            ? 'border-slate-800 bg-slate-900/40 text-slate-600 cursor-not-allowed'
+                            : (active ? 'border-sky-400/60 bg-sky-500/20 text-sky-300' : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-white')
+                    }`;
+                    chip.innerText = `${t.label} (${count})`;
+                    chip.addEventListener('click', () => {
+                        const enabledKeys = Object.keys(mq.activeTypes).filter(k => mq.activeTypes[k] && State.mapElements.some(e => e.type === k));
+                        if (active && enabledKeys.length <= 1) return;
+                        mq.activeTypes[t.key] = !active;
+                        startMapQuiz(mq.mode);
+                    });
+                    filterWrap.appendChild(chip);
+                });
+            }
+
+            const identifyArea = document.getElementById('mq-identify-area');
+            const findArea = document.getElementById('mq-find-area');
+            const feedbackBox = document.getElementById('mq-feedback-box');
+
+            if (feedbackBox) {
+                feedbackBox.classList.toggle('hidden-visually', !mq.awaitingNext && !mq.sessionComplete);
+            }
+
+            if (mq.mode === 'IDENTIFY') {
+                identifyArea?.classList.remove('hidden-visually');
+                findArea?.classList.add('hidden-visually');
+                mapFindPrompt?.classList.add('hidden-visually');
+
+                const btnPills = document.getElementById('btn-mq-mode-pills');
+                const btnType = document.getElementById('btn-mq-mode-type');
+                if (btnPills) btnPills.className = mq.inputMode === 'PILLS'
+                    ? 'px-2 py-0.5 rounded font-bold bg-sky-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white';
+                if (btnType) btnType.className = mq.inputMode === 'TYPE'
+                    ? 'px-2 py-0.5 rounded font-bold bg-sky-500 text-slate-950'
+                    : 'px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white';
+
+                document.getElementById('mq-pills-wrap')?.classList.toggle('hidden-visually', mq.inputMode !== 'PILLS');
+                document.getElementById('mq-type-wrap')?.classList.toggle('hidden-visually', mq.inputMode !== 'TYPE');
+
+                if (mq.inputMode === 'PILLS') {
+                    const tabsWrap = document.getElementById('mq-pill-tabs');
+                    const gridWrap = document.getElementById('mq-pills-grid');
+                    if (tabsWrap && gridWrap) {
+                        tabsWrap.innerHTML = '';
+                        [
+                            { key: 'ALL', label: 'All' },
+                            { key: 'fix', label: 'Fixes' },
+                            { key: 'airway', label: 'Airways' },
+                            { key: 'navaid', label: 'NAVAIDs' }
+                        ].forEach(tab => {
+                            const tb = document.createElement('button');
+                            tb.type = 'button';
+                            tb.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase border transition-colors ${
+                                mq.pillTypeFilter === tab.key
+                                    ? 'border-sky-400/60 bg-sky-500/20 text-sky-300'
+                                    : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white'
+                            }`;
+                            tb.innerText = tab.label;
+                            tb.addEventListener('click', () => {
+                                mq.pillTypeFilter = tab.key;
+                                updateMapQuizUI();
+                            });
+                            tabsWrap.appendChild(tb);
+                        });
+
+                        gridWrap.innerHTML = '';
+                        const items = State.mapElements
+                            .filter(e => mq.pillTypeFilter === 'ALL' || e.type === mq.pillTypeFilter)
+                            .sort((a, b) => a.name.localeCompare(b.name));
+
+                        items.forEach(item => {
+                            const col = item.color || getDefaultMapElementColor(item.type);
+                            const pill = document.createElement('button');
+                            pill.type = 'button';
+                            pill.disabled = mq.awaitingNext || mq.sessionComplete;
+                            pill.className = 'px-2.5 py-1.5 rounded-md text-xs font-mono font-semibold text-slate-100 border transition-all flex items-center gap-1.5 hover:brightness-125 active:scale-95 disabled:opacity-40';
+                            pill.style.backgroundColor = `${col}24`;
+                            pill.style.borderColor = `${col}88`;
+                            pill.innerHTML = `<span class="w-2 h-2 rounded-full flex-shrink-0" style="background-color:${col};"></span><span>${item.name}</span>`;
+                            pill.addEventListener('click', () => submitMapIdentifyAnswer(item.name));
+                            gridWrap.appendChild(pill);
+                        });
+                    }
+                }
+            } else {
+                // FIND mode
+                identifyArea?.classList.add('hidden-visually');
+                findArea?.classList.remove('hidden-visually');
+
+                const target = (!mq.sessionComplete && mq.queue.length > 0)
+                    ? State.mapElements.find(m => m.id === mq.queue[mq.currentIndex])
+                    : null;
+
+                if (target) {
+                    const typeTag = target.type === 'airway' ? 'AIRWAY' : (target.type === 'navaid' ? 'NAVAID' : 'FIX');
+                    if (mapFindPromptTag) mapFindPromptTag.innerText = `FIND ${typeTag}`;
+                    if (mapFindPromptTarget) mapFindPromptTarget.innerText = target.name;
+                    mapFindPrompt?.classList.remove('hidden-visually');
+
+                    const inlineType = document.getElementById('mq-find-inline-type');
+                    const inlineName = document.getElementById('mq-find-inline-name');
+                    if (inlineType) inlineType.innerText = typeTag;
+                    if (inlineName) inlineName.innerText = target.name;
+                } else {
+                    mapFindPrompt?.classList.add('hidden-visually');
+                }
+            }
+        }
 
         // --- Startup ---
         window.onload = function() {
