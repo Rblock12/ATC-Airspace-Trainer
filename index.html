@@ -38,7 +38,7 @@
             -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(30, 41, 59, 0.85);
         }
-        #main-canvas { cursor: crosshair; }
+        #main-canvas { cursor: default; }
         #three-container canvas { cursor: grab; outline: none; }
         #three-container canvas:active { cursor: grabbing; }
         
@@ -409,8 +409,8 @@
                     <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Draw Tool</h3>
                 </div>
                 <div class="grid grid-cols-5 gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
-                    <button type="button" id="btn-tool-select" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white" title="Click any sector, fix, airway, or NAVAID on the map to reveal and highlight it in the sidebar">Select</button>
-                    <button type="button" id="btn-tool-sector" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow">Sector</button>
+                    <button type="button" id="btn-tool-select" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-slate-100 text-slate-950 shadow" title="Click any sector, fix, airway, or NAVAID on the map to reveal and highlight it in the sidebar">Select</button>
+                    <button type="button" id="btn-tool-sector" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Sector</button>
                     <button type="button" id="btn-tool-fix" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Fix</button>
                     <button type="button" id="btn-tool-airway" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Airway</button>
                     <button type="button" id="btn-tool-navaid" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">NAVAID</button>
@@ -703,25 +703,25 @@
 
         <!-- Top-Right 2D / 3D View Switcher & Quick Controls -->
         <div class="absolute top-2.5 right-2.5 md:top-4 md:right-4 z-30 flex flex-col items-end gap-2 max-w-[calc(100vw-1.25rem)]">
-            <div id="view-switcher-bar" class="glass-panel p-1 md:p-1.5 rounded-lg flex flex-col md:flex-row items-stretch md:items-center gap-1 shadow-2xl border border-slate-700/80">
-                <button id="btn-view-2d" class="px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-radar-green text-radar-dark transition-all flex items-center gap-1.5 shadow">
+            <div id="view-switcher-bar" class="glass-panel p-1 md:p-1.5 rounded-lg flex flex-row items-center gap-1 shadow-2xl border border-slate-700/80">
+                <button id="btn-view-2d" class="px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-radar-green text-radar-dark transition-all flex items-center gap-1.5 shadow whitespace-nowrap">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
                     <span class="md:hidden">2D</span>
                     <span class="hidden md:inline">2D Radar</span>
                 </button>
-                <button id="btn-view-3d" class="px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5">
+                <button id="btn-view-3d" class="px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5 whitespace-nowrap">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
                     <span class="md:hidden">3D</span>
                     <span class="hidden md:inline">3D Airspace</span>
                 </button>
-                <div class="w-full h-px my-0.5 md:w-px md:h-4 md:my-0 md:mx-0.5 bg-slate-700"></div>
-                <button id="btn-toggle-slice" type="button" class="px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5" title="Toggle Cross Section View">
+                <div class="w-px h-4 mx-0.5 bg-slate-700 flex-shrink-0"></div>
+                <button id="btn-toggle-slice" type="button" class="px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5 whitespace-nowrap" title="Toggle Cross Section View">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 12h16M4 6h16M4 18h16"></path></svg>
                     <span class="md:hidden">Slice</span>
                     <span class="hidden md:inline">Cross Section View</span>
                 </button>
-                <div class="w-full h-px my-0.5 md:w-px md:h-4 md:my-0 md:mx-0.5 bg-slate-700"></div>
-                <button id="btn-reset-view" type="button" class="px-2.5 md:px-2.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5" title="Reset View / Fit Map (2D &amp; 3D)">
+                <div class="w-px h-4 mx-0.5 bg-slate-700 flex-shrink-0"></div>
+                <button id="btn-reset-view" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all flex items-center gap-1.5 whitespace-nowrap" title="Reset View / Fit Map (2D &amp; 3D)">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
                     <span class="md:hidden">Fit</span>
                 </button>
@@ -766,7 +766,7 @@
             </div>
 
             <!-- 3D View-Only Mode Badge & Camera Controls -->
-            <div id="panel-3d-controls" class="hidden-visually glass-panel p-3 rounded-lg w-64 md:w-72 max-w-[92vw] shadow-2xl border border-cyan-500/40 text-xs transition-all duration-200">
+            <div id="panel-3d-controls" class="hidden-visually glass-panel p-3 rounded-lg w-[276px] md:w-72 max-w-[92vw] shadow-2xl border border-cyan-500/40 text-xs transition-all duration-200">
                 <div id="header-3d-controls" class="flex items-center justify-between cursor-pointer select-none group" title="Click to collapse or expand controls">
                     <span class="font-bold text-cyan-400 flex items-center gap-1.5">
                         <span class="h-2 w-2 rounded-full bg-cyan-400"></span>
@@ -902,7 +902,7 @@
         </div>
 
         <!-- Find Mode Target Prompt Badge (Top Center in Drills Mode) -->
-        <div id="map-find-prompt" class="absolute top-2.5 md:top-4 left-1/2 -translate-x-1/2 z-40 hidden-visually glass-panel px-3.5 md:px-4 py-1.5 md:py-2 rounded-xl shadow-2xl border border-violet-500/75 flex items-center gap-2 md:gap-2.5 max-w-[calc(100%-11rem)] md:max-w-[92vw]">
+        <div id="map-find-prompt" class="absolute top-14 md:top-4 left-1/2 -translate-x-1/2 z-40 hidden-visually glass-panel px-3.5 md:px-4 py-1.5 md:py-2 rounded-xl shadow-2xl border border-violet-500/75 flex items-center gap-2 md:gap-2.5 max-w-[92vw]">
             <span id="map-find-prompt-tag" class="px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40 text-[10px] font-bold uppercase tracking-wider whitespace-nowrap">FIND FIX</span>
             <span id="map-find-prompt-target" class="font-mono text-sm md:text-base font-bold text-white tracking-wide truncate">CAMRN</span>
         </div>
@@ -1969,7 +1969,7 @@
             showAlwaysActiveMilInSim: false,
             settings: { ...DEFAULT_SETTINGS },
             // Fixes, Airways, NAVAIDs & Identify/Find Map Quiz State
-            editorDrawTool: 'SECTOR', // 'SELECT' | 'SECTOR' | 'FIX' | 'AIRWAY' | 'NAVAID'
+            editorDrawTool: 'SELECT', // 'SELECT' | 'SECTOR' | 'FIX' | 'AIRWAY' | 'NAVAID'
             selectedSidebarItem: null, // { kind: 'VOLUME', category, secId, volId } | { kind: 'MAP_ELEMENT', id, type }
             selectCycleState: null, // { clientX, clientY, index }
             mapElements: [], // { id, type: 'fix'|'airway'|'navaid', name, color, visible, x, y, points }
@@ -3982,7 +3982,7 @@
         function disableCrossSectionView() {
             if (!State.sliceEnabled) return;
             State.sliceEnabled = false;
-            btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5';
+            btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5 whitespace-nowrap';
             panelSliceControls.classList.add('hidden-visually');
             if (ThreeApp.initialized) {
                 ThreeApp.rebuildAirspaceMeshes();
@@ -4029,10 +4029,10 @@
         function updateSliceUIAndRedraw() {
             syncSliceSliderBounds();
             if (State.sliceEnabled) {
-                btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-all flex items-center gap-1.5 shadow';
+                btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-amber-500 text-slate-950 transition-all flex items-center gap-1.5 shadow whitespace-nowrap';
                 panelSliceControls.classList.remove('hidden-visually');
             } else {
-                btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5';
+                btnToggleSlice.className = 'px-2.5 md:px-3 py-1.5 rounded-md text-xs font-bold bg-transparent text-amber-400 hover:text-amber-300 hover:bg-slate-800/70 transition-all flex items-center gap-1.5 whitespace-nowrap';
                 panelSliceControls.classList.add('hidden-visually');
             }
 
@@ -7141,8 +7141,8 @@
         function setViewDimension(dim) {
             State.viewDimension = dim;
             if (dim === '3D') {
-                btnView3D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-cyan-500 text-slate-950 transition-all flex items-center gap-1.5 shadow';
-                btnView2D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5';
+                btnView3D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-cyan-500 text-slate-950 transition-all flex items-center gap-1.5 shadow whitespace-nowrap';
+                btnView2D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5 whitespace-nowrap';
                 threeContainer.classList.remove('hidden-visually');
                 canvas.classList.add('hidden-visually');
                 panel3DControls.classList.remove('hidden-visually');
@@ -7156,8 +7156,8 @@
                 ThreeApp.onResize();
                 ThreeApp.rebuildScene();
             } else {
-                btnView2D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-radar-green text-radar-dark transition-all flex items-center gap-1.5 shadow';
-                btnView3D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5';
+                btnView2D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-radar-green text-radar-dark transition-all flex items-center gap-1.5 shadow whitespace-nowrap';
+                btnView3D.className = 'px-2.5 md:px-3.5 py-1.5 rounded-md text-xs font-bold bg-transparent text-slate-300 hover:text-white transition-all flex items-center gap-1.5 whitespace-nowrap';
                 canvas.classList.remove('hidden-visually');
                 threeContainer.classList.add('hidden-visually');
                 panel3DControls.classList.add('hidden-visually');
