@@ -148,6 +148,32 @@
             animation: sidebarDropSettle 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        @keyframes sidebarSelectPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 0 2px rgba(56, 189, 248, 0.95);
+            }
+            60% {
+                box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 0 14px 1px rgba(56, 189, 248, 0.45);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 0 0 1px rgba(56, 189, 248, 0.5);
+            }
+        }
+
+        .sidebar-selected-item {
+            border-color: rgba(56, 189, 248, 0.95) !important;
+            background-color: rgba(14, 116, 144, 0.28) !important;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55), 0 0 12px rgba(56, 189, 248, 0.22);
+        }
+
+        .sidebar-selected-card {
+            border-color: rgba(56, 189, 248, 0.65) !important;
+        }
+
+        .sidebar-select-pulse {
+            animation: sidebarSelectPulse 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
         @keyframes tourPulse {
             0%, 100% {
                 box-shadow: 0 0 0 2px #10b981, 0 0 18px rgba(16, 185, 129, 0.55);
@@ -382,11 +408,12 @@
                 <div class="flex justify-between items-center">
                     <h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Draw Tool</h3>
                 </div>
-                <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
-                    <button type="button" id="btn-tool-sector" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow">Sector</button>
-                    <button type="button" id="btn-tool-fix" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Fix</button>
-                    <button type="button" id="btn-tool-airway" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Airway</button>
-                    <button type="button" id="btn-tool-navaid" class="py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">NAVAID</button>
+                <div class="grid grid-cols-5 gap-1 bg-slate-900/90 p-1 rounded-lg border border-slate-800">
+                    <button type="button" id="btn-tool-select" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white" title="Click any sector, fix, airway, or NAVAID on the map to reveal and highlight it in the sidebar">Select</button>
+                    <button type="button" id="btn-tool-sector" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow">Sector</button>
+                    <button type="button" id="btn-tool-fix" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Fix</button>
+                    <button type="button" id="btn-tool-airway" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">Airway</button>
+                    <button type="button" id="btn-tool-navaid" class="py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white">NAVAID</button>
                 </div>
             </div>
             <div class="space-y-1.5">
@@ -1134,219 +1161,229 @@
         </div>
     </div>
 
-    <!-- Display & Font Settings Modal -->
-    <div id="modal-settings" class="fixed inset-0 z-[65] flex items-center justify-center bg-black/60 backdrop-blur-sm hidden-visually p-4">
-        <div class="glass-panel rounded-xl max-w-md w-full shadow-2xl border border-radar-green/40 overflow-hidden">
+    <!-- Settings Modal -->
+    <div id="modal-settings" class="fixed inset-0 z-[65] flex items-center justify-center md:justify-end md:items-start md:pt-14 md:pr-4 bg-black/25 hidden-visually p-4">
+        <div class="glass-panel rounded-xl max-w-md w-full max-h-[85vh] flex flex-col shadow-2xl border border-radar-green/40 overflow-hidden">
             <!-- Header -->
-            <div class="p-4 border-b border-slate-700/80 flex items-center justify-between bg-slate-900/60">
+            <div class="p-4 border-b border-slate-700/80 flex items-center justify-between bg-slate-900/75 flex-shrink-0">
                 <div class="flex items-center gap-2.5">
                     <div class="w-7 h-7 rounded-lg bg-radar-green/15 border border-radar-green/40 text-radar-green flex items-center justify-center">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                     </div>
                     <div>
-                        <h2 class="text-sm font-bold text-white">Scope Display &amp; Font Settings</h2>
-                        <p class="text-[11px] text-slate-400">Customize text legibility, colors, and chart brightness</p>
+                        <h2 class="text-sm font-bold text-white">Settings</h2>
+                        <p class="text-[11px] text-slate-400">Files, map underlay, labels, and scope styling</p>
                     </div>
                 </div>
-                <button id="btn-close-settings-top" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors">
+                <button id="btn-close-settings-top" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors" title="Close Settings">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
+            <!-- Settings Navigation Tabs -->
+            <div class="px-4 pt-2.5 bg-slate-900/50 border-b border-slate-800 flex gap-1.5 flex-shrink-0" role="tablist" aria-label="Settings sections">
+                <button type="button" id="tab-settings-file" role="tab" aria-selected="true" aria-controls="content-settings-file" class="flex-1 px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 border-radar-green text-radar-green bg-slate-800/70 transition-all">
+                    File &amp; Map
+                </button>
+                <button type="button" id="tab-settings-labels" role="tab" aria-selected="false" aria-controls="content-settings-labels" class="flex-1 px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition-all">
+                    Labels &amp; Text
+                </button>
+                <button type="button" id="tab-settings-radar" role="tab" aria-selected="false" aria-controls="content-settings-radar" class="flex-1 px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition-all">
+                    Radar &amp; Lines
+                </button>
+            </div>
+
             <!-- Body -->
-            <div class="p-5 space-y-5 text-xs max-h-[75vh] overflow-y-auto">
-                <!-- Sector Configuration Save / Load Section -->
-                <div class="space-y-2">
-                    <h3 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Sector Configuration File</h3>
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2">
-                        <span class="text-[11px] text-slate-400 block">Save or load your map background, sectors, and display settings</span>
-                        <div class="flex gap-2">
-                            <button type="button" id="btn-export-config" class="flex-1 py-2 px-3 text-xs font-semibold text-sky-400 hover:text-sky-300 border border-sky-900/60 bg-sky-950/30 hover:bg-sky-900/40 rounded-lg transition-colors flex items-center justify-center gap-1.5" title="Save map background, settings, and sectors to a file">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                                Save File
-                            </button>
-                            <label class="flex-1 py-2 px-3 text-xs font-semibold text-amber-400 hover:text-amber-300 border border-amber-900/60 bg-amber-950/30 hover:bg-amber-900/40 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Load map background, settings, and sectors from a saved file">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                                Load File
-                                <input type="file" id="config-import" accept=".json,application/json" class="hidden">
-                            </label>
+            <div class="p-4 text-xs overflow-y-auto flex-1 min-h-0">
+                <!-- Tab 1: File & Map -->
+                <div id="content-settings-file" role="tabpanel" aria-labelledby="tab-settings-file" class="space-y-4">
+                    <!-- Sector Configuration Save / Load Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Session Configuration File</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-2.5">
+                            <span class="text-[11px] text-slate-400 block">Save or load your map background, sectors, map elements, and display settings</span>
+                            <div class="flex gap-2">
+                                <button type="button" id="btn-export-config" class="flex-1 py-2 px-3 text-xs font-semibold text-sky-400 hover:text-sky-300 border border-sky-900/60 bg-sky-950/30 hover:bg-sky-900/40 rounded-lg transition-colors flex items-center justify-center gap-1.5" title="Save map background, settings, and sectors to a file">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                    Save File
+                                </button>
+                                <label class="flex-1 py-2 px-3 text-xs font-semibold text-amber-400 hover:text-amber-300 border border-amber-900/60 bg-amber-950/30 hover:bg-amber-900/40 rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer" title="Load map background, settings, and sectors from a saved file">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    Load File
+                                    <input type="file" id="config-import" accept=".json,application/json" class="hidden">
+                                </label>
+                            </div>
+                            <div id="autosave-status-row" class="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[10px]">
+                                <span id="autosave-status-text" class="text-slate-400 font-mono truncate">Browser auto-save ready</span>
+                                <button type="button" id="btn-clear-autosave" class="text-slate-500 hover:text-red-400 transition-colors font-semibold flex-shrink-0" title="Clear locally auto-saved session from this browser">Clear Auto-Save</button>
+                            </div>
                         </div>
-                        <div id="autosave-status-row" class="pt-1.5 mt-1 border-t border-slate-800/80 flex items-center justify-between gap-2 text-[10px]">
-                            <span id="autosave-status-text" class="text-slate-400 font-mono truncate">Browser auto-save ready</span>
-                            <button type="button" id="btn-clear-autosave" class="text-slate-500 hover:text-red-400 transition-colors font-semibold flex-shrink-0" title="Clear locally auto-saved session from this browser">Clear Auto-Save</button>
+                    </div>
+
+                    <!-- Map Background & Brightness Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Map Background &amp; Underlay</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
+                            <div class="flex items-center justify-between gap-3">
+                                <div>
+                                    <span id="lbl-map-bg-title" class="text-slate-200 font-medium block">Upload New Map Image</span>
+                                    <span id="lbl-map-bg-desc" class="text-[10px] text-slate-400">Load a radar map image or PDF chart</span>
+                                </div>
+                                <input type="file" id="map-upload" accept="image/*,.pdf,application/pdf" class="hidden">
+                                <label id="btn-upload-map-label" for="map-upload" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-amber-200 border border-amber-500/40 rounded-lg cursor-pointer transition-colors text-xs font-bold flex items-center gap-1.5 flex-shrink-0 shadow-sm" title="Upload an image or PDF map background">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                    Upload Map
+                                </label>
+                                <button type="button" id="btn-delete-map" class="hidden-visually px-3.5 py-2 bg-red-500/15 hover:bg-red-500/25 text-red-300 hover:text-red-200 border border-red-500/40 rounded-lg transition-colors text-xs font-bold flex items-center gap-1.5 flex-shrink-0 shadow-sm" title="Delete current map background">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    Delete Map
+                                </button>
+                            </div>
+                            <div class="pt-2.5 border-t border-slate-800/80">
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-map-opacity" class="text-slate-200 font-medium">Map Background Brightness</label>
+                                    <span id="lbl-set-map-opacity" class="font-mono text-amber-300 font-bold">100%</span>
+                                </div>
+                                <input type="range" id="set-map-opacity" min="0.15" max="1" step="0.05" value="1" style="--slider-color: #fbbf24;" class="custom-slider w-full">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Map Background Upload Section -->
-                <div class="space-y-2">
-                    <h3 class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Map Background</h3>
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 flex items-center justify-between gap-3">
-                        <div>
-                            <span id="lbl-map-bg-title" class="text-slate-200 font-medium block">Upload New Map Image</span>
-                            <span id="lbl-map-bg-desc" class="text-[10px] text-slate-400">Load a radar map image or PDF chart</span>
-                        </div>
-                        <input type="file" id="map-upload" accept="image/*,.pdf,application/pdf" class="hidden">
-                        <label id="btn-upload-map-label" for="map-upload" class="px-3.5 py-2 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-amber-200 border border-amber-500/40 rounded-lg cursor-pointer transition-colors text-xs font-bold flex items-center gap-1.5 flex-shrink-0 shadow-sm" title="Upload an image or PDF map background">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                            Upload Map
-                        </label>
-                        <button type="button" id="btn-delete-map" class="hidden-visually px-3.5 py-2 bg-red-500/15 hover:bg-red-500/25 text-red-300 hover:text-red-200 border border-red-500/40 rounded-lg transition-colors text-xs font-bold flex items-center gap-1.5 flex-shrink-0 shadow-sm" title="Delete current map background">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            Delete Map
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Typography Section -->
-                <div class="space-y-3">
-                    <h3 class="text-[11px] font-bold text-radar-green uppercase tracking-wider">Typography &amp; Legibility</h3>
-                    
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-datablock-size-2d" class="text-slate-200 font-medium">2D Aircraft Datablock Font Size</label>
-                                <span id="lbl-set-datablock-size-2d" class="font-mono text-radar-green font-bold">13px</span>
-                            </div>
-                            <input type="range" id="set-datablock-size-2d" min="10" max="50" step="1" value="13" style="--slider-color: #10b981;" class="custom-slider w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-sector-size-2d" class="text-slate-200 font-medium">2D Sector Label Font Size</label>
-                                <span id="lbl-set-sector-size-2d" class="font-mono text-radar-green font-bold">12px</span>
-                            </div>
-                            <input type="range" id="set-sector-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #10b981;" class="custom-slider w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-fix-navaid-size-2d" class="text-slate-200 font-medium">2D Fix &amp; NAVAID Label Font Size</label>
-                                <span id="lbl-set-fix-navaid-size-2d" class="font-mono text-sky-400 font-bold">12px</span>
-                            </div>
-                            <input type="range" id="set-fix-navaid-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #38bdf8;" class="custom-slider w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-airway-size-2d" class="text-slate-200 font-medium">2D Airway Label Font Size</label>
-                                <span id="lbl-set-airway-size-2d" class="font-mono text-emerald-400 font-bold">12px</span>
-                            </div>
-                            <input type="range" id="set-airway-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #34d399;" class="custom-slider w-full">
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-800/80">
-                            <div class="flex justify-between mb-1">
-                                <label for="set-datablock-size-3d" class="text-slate-200 font-medium">3D Aircraft Datablock Font Size</label>
-                                <span id="lbl-set-datablock-size-3d" class="font-mono text-cyan-400 font-bold">13px</span>
-                            </div>
-                            <input type="range" id="set-datablock-size-3d" min="10" max="50" step="1" value="13" style="--slider-color: #22d3ee;" class="custom-slider w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-sector-size-3d" class="text-slate-200 font-medium">3D Airspace Label Font Size</label>
-                                <span id="lbl-set-sector-size-3d" class="font-mono text-cyan-400 font-bold">12px</span>
-                            </div>
-                            <input type="range" id="set-sector-size-3d" min="8" max="50" step="1" value="12" style="--slider-color: #22d3ee;" class="custom-slider w-full">
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                <!-- Tab 2: Labels & Text -->
+                <div id="content-settings-labels" role="tabpanel" aria-labelledby="tab-settings-labels" class="space-y-4 hidden-visually">
+                    <!-- 2D Typography Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-radar-green uppercase tracking-wider">2D Scope Labels</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
                             <div>
-                                <label for="set-text-halo" class="text-slate-200 font-medium block cursor-pointer">High-Contrast Text Outline</label>
-                                <span class="text-[10px] text-slate-400">Adds dark halo behind text for busy charts</span>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-datablock-size-2d" class="text-slate-200 font-medium">Aircraft Datablock</label>
+                                    <span id="lbl-set-datablock-size-2d" class="font-mono text-radar-green font-bold">13px</span>
+                                </div>
+                                <input type="range" id="set-datablock-size-2d" min="10" max="50" step="1" value="13" style="--slider-color: #10b981;" class="custom-slider w-full">
                             </div>
-                            <input type="checkbox" id="set-text-halo" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer">
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-sector-size-2d" class="text-slate-200 font-medium">Sector Labels</label>
+                                    <span id="lbl-set-sector-size-2d" class="font-mono text-radar-green font-bold">12px</span>
+                                </div>
+                                <input type="range" id="set-sector-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #10b981;" class="custom-slider w-full">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-fix-navaid-size-2d" class="text-slate-200 font-medium">Fix &amp; NAVAID Labels</label>
+                                    <span id="lbl-set-fix-navaid-size-2d" class="font-mono text-sky-400 font-bold">12px</span>
+                                </div>
+                                <input type="range" id="set-fix-navaid-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #38bdf8;" class="custom-slider w-full">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-airway-size-2d" class="text-slate-200 font-medium">Airway Labels</label>
+                                    <span id="lbl-set-airway-size-2d" class="font-mono text-emerald-400 font-bold">12px</span>
+                                </div>
+                                <input type="range" id="set-airway-size-2d" min="8" max="50" step="1" value="12" style="--slider-color: #34d399;" class="custom-slider w-full">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Typography & Legibility Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">3D Scope Labels &amp; Legibility</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-datablock-size-3d" class="text-slate-200 font-medium">3D Aircraft Datablock</label>
+                                    <span id="lbl-set-datablock-size-3d" class="font-mono text-cyan-400 font-bold">13px</span>
+                                </div>
+                                <input type="range" id="set-datablock-size-3d" min="10" max="50" step="1" value="13" style="--slider-color: #22d3ee;" class="custom-slider w-full">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-sector-size-3d" class="text-slate-200 font-medium">3D Airspace Labels</label>
+                                    <span id="lbl-set-sector-size-3d" class="font-mono text-cyan-400 font-bold">12px</span>
+                                </div>
+                                <input type="range" id="set-sector-size-3d" min="8" max="50" step="1" value="12" style="--slider-color: #22d3ee;" class="custom-slider w-full">
+                            </div>
+
+                            <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                                <div>
+                                    <label for="set-text-halo" class="text-slate-200 font-medium block cursor-pointer">High-Contrast Text Outline</label>
+                                    <span class="text-[10px] text-slate-400">Adds dark halo behind text for busy charts</span>
+                                </div>
+                                <input type="checkbox" id="set-text-halo" checked class="w-4 h-4 accent-emerald-500 rounded cursor-pointer flex-shrink-0">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Colors & Lines Section -->
-                <div class="space-y-3">
-                    <h3 class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Radar Colors &amp; Lines</h3>
-
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <label for="set-datablock-color" class="text-slate-200 font-medium block">Datablock Text Color</label>
-                                <span class="text-[10px] text-slate-400">Callsign &amp; altitude readout</span>
+                <!-- Tab 3: Radar & Lines -->
+                <div id="content-settings-radar" role="tabpanel" aria-labelledby="tab-settings-radar" class="space-y-4 hidden-visually">
+                    <!-- Radar Colors Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Radar Colors</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
+                            <div class="grid grid-cols-3 gap-2">
+                                <label for="set-datablock-color" class="flex flex-col items-center gap-1.5 p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-slate-600 transition-colors cursor-pointer text-center" title="Callsign &amp; altitude readout color">
+                                    <input type="color" id="set-datablock-color" value="#f8fafc" class="w-8 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
+                                    <span class="text-[11px] font-semibold text-slate-200 leading-tight">Datablock</span>
+                                    <span class="text-[9px] text-slate-400 leading-tight">Callsign &amp; alt</span>
+                                </label>
+                                <label for="set-target-color" class="flex flex-col items-center gap-1.5 p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-slate-600 transition-colors cursor-pointer text-center" title="Aircraft diamond, trail &amp; leader line color">
+                                    <input type="color" id="set-target-color" value="#10b981" class="w-8 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
+                                    <span class="text-[11px] font-semibold text-slate-200 leading-tight">Target</span>
+                                    <span class="text-[9px] text-slate-400 leading-tight">Symbol &amp; leader</span>
+                                </label>
+                                <label for="set-route-color" class="flex flex-col items-center gap-1.5 p-2 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-slate-600 transition-colors cursor-pointer text-center" title="Projected flight path &amp; replay track color">
+                                    <input type="color" id="set-route-color" value="#38bdf8" class="w-8 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
+                                    <span class="text-[11px] font-semibold text-slate-200 leading-tight">Route</span>
+                                    <span class="text-[9px] text-slate-400 leading-tight">Path &amp; replay</span>
+                                </label>
                             </div>
-                            <div class="flex items-center gap-1.5">
-                                <input type="color" id="set-datablock-color" value="#f8fafc" class="w-7 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                            <div>
-                                <label for="set-target-color" class="text-slate-200 font-medium block">Target &amp; Leader Line Color</label>
-                                <span class="text-[10px] text-slate-400">Aircraft diamond, trail &amp; pointer</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <input type="color" id="set-target-color" value="#10b981" class="w-7 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80">
-                            <div>
-                                <label for="set-route-color" class="text-slate-200 font-medium block">Route of Flight Line Color</label>
-                                <span class="text-[10px] text-slate-400">Projected flight path &amp; replay track</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <input type="color" id="set-route-color" value="#38bdf8" class="w-7 h-7 p-0.5 bg-slate-800 border border-slate-600 rounded cursor-pointer">
-                            </div>
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-800/80">
-                            <div class="flex justify-between mb-1">
-                                <label for="set-route-width" class="text-slate-200 font-medium">Route Line Thickness</label>
-                                <span id="lbl-set-route-width" class="font-mono text-sky-400 font-bold">2.5px</span>
-                            </div>
-                            <input type="range" id="set-route-width" min="1" max="25" step="0.5" value="2.5" style="--slider-color: #38bdf8;" class="custom-slider w-full">
                         </div>
                     </div>
-                </div>
 
-                <!-- Fixes, Airways & NAVAIDs Section -->
-                <div class="space-y-3">
-                    <h3 class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">Fixes, Airways &amp; NAVAIDs</h3>
-
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
-                        <div>
-                            <div class="flex justify-between mb-1">
-                                <label for="set-airway-width" class="text-slate-200 font-medium">Airway Line Thickness</label>
-                                <span id="lbl-set-airway-width" class="font-mono text-emerald-400 font-bold">2px</span>
+                    <!-- Lines & Symbology Section -->
+                    <div class="space-y-2">
+                        <h3 class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">Lines &amp; Drill Indicators</h3>
+                        <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-3">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-route-width" class="text-slate-200 font-medium">Route Line Thickness</label>
+                                    <span id="lbl-set-route-width" class="font-mono text-sky-400 font-bold">2.5px</span>
+                                </div>
+                                <input type="range" id="set-route-width" min="1" max="25" step="0.5" value="2.5" style="--slider-color: #38bdf8;" class="custom-slider w-full">
                             </div>
-                            <input type="range" id="set-airway-width" min="1" max="8" step="0.5" value="2" style="--slider-color: #10b981;" class="custom-slider w-full">
-                        </div>
 
-                        <div class="pt-2 border-t border-slate-800/80">
-                            <div class="flex justify-between mb-0.5">
-                                <label for="set-identify-indicator-size" class="text-slate-200 font-medium">Identify Target Indicator Size</label>
-                                <span id="lbl-set-identify-indicator-size" class="font-mono text-sky-400 font-bold">1.0x</span>
+                            <div class="pt-2 border-t border-slate-800/80">
+                                <div class="flex justify-between mb-1">
+                                    <label for="set-airway-width" class="text-slate-200 font-medium">Airway Line Thickness</label>
+                                    <span id="lbl-set-airway-width" class="font-mono text-emerald-400 font-bold">2px</span>
+                                </div>
+                                <input type="range" id="set-airway-width" min="1" max="8" step="0.5" value="2" style="--slider-color: #10b981;" class="custom-slider w-full">
                             </div>
-                            <span class="text-[10px] text-slate-400 block mb-1">Scales the active test highlight for fixes, NAVAIDs &amp; airways</span>
-                            <input type="range" id="set-identify-indicator-size" min="0.5" max="3" step="0.1" value="1" style="--slider-color: #38bdf8;" class="custom-slider w-full">
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Map Underlay Section -->
-                <div class="space-y-2">
-                    <h3 class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Chart Underlay</h3>
-                    <div class="bg-slate-900/70 p-3 rounded-lg border border-slate-800">
-                        <div class="flex justify-between mb-1">
-                            <label for="set-map-opacity" class="text-slate-200 font-medium">Map Background Brightness</label>
-                            <span id="lbl-set-map-opacity" class="font-mono text-amber-300 font-bold">100%</span>
+                            <div class="pt-2 border-t border-slate-800/80">
+                                <div class="flex justify-between mb-0.5">
+                                    <label for="set-identify-indicator-size" class="text-slate-200 font-medium">Identify Target Indicator Size</label>
+                                    <span id="lbl-set-identify-indicator-size" class="font-mono text-sky-400 font-bold">1.0x</span>
+                                </div>
+                                <span class="text-[10px] text-slate-400 block mb-1">Scales the active test highlight for fixes, NAVAIDs &amp; airways</span>
+                                <input type="range" id="set-identify-indicator-size" min="0.5" max="3" step="0.1" value="1" style="--slider-color: #38bdf8;" class="custom-slider w-full">
+                            </div>
                         </div>
-                        <input type="range" id="set-map-opacity" min="0.15" max="1" step="0.05" value="1" style="--slider-color: #fbbf24;" class="custom-slider w-full">
                     </div>
                 </div>
             </div>
 
             <!-- Footer -->
-            <div class="p-4 border-t border-slate-700/80 bg-slate-900/60 flex justify-between items-center">
-                <button id="btn-reset-settings" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded text-xs font-semibold border border-slate-700 transition-colors">
-                    Reset Defaults
+            <div class="p-3.5 border-t border-slate-700/80 bg-slate-900/75 flex justify-between items-center flex-shrink-0">
+                <button id="btn-reset-settings" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white rounded text-xs font-semibold border border-slate-700 transition-colors" title="Reset typography, colors, line widths, and map brightness to defaults (keeps your map and sectors)">
+                    Reset Display Defaults
                 </button>
                 <button id="btn-close-settings-bottom" type="button" class="px-5 py-1.5 bg-radar-green text-radar-dark font-bold rounded text-xs hover:brightness-110 transition-all shadow">
                     Done
@@ -1417,15 +1454,15 @@
                     <div class="bg-slate-900/70 border border-slate-800 p-3.5 rounded-lg">
                         <h3 class="text-sm font-bold text-emerald-400 mb-1.5">1. Map Background &amp; Saving (Settings Menu)</h3>
                         <ul class="list-disc list-inside space-y-1 text-slate-300">
-                            <li><strong>Upload / Delete Map:</strong> Load an image or PDF chart when starting a new blank session, or open the <strong>Settings</strong> menu (gear icon) anytime to upload a new map image or delete the currently loaded map.</li>
-                            <li><strong>Save File / Load File:</strong> Located at the top of the <strong>Settings</strong> menu (gear icon), allowing you to export or import your entire setup (map background, sectors, fixes, airways, NAVAIDs, ordering, and display settings) as a single JSON configuration file anytime.</li>
+                            <li><strong>Upload / Delete Map:</strong> Load an image or PDF chart when starting a new blank session, or open the <strong>Settings</strong> menu (gear icon) &rarr; <strong>File &amp; Map</strong> tab anytime to upload a new map image, delete the current map, or adjust chart brightness.</li>
+                            <li><strong>Save File / Load File:</strong> Located in the <strong>File &amp; Map</strong> tab of the <strong>Settings</strong> menu (gear icon), allowing you to export or import your entire setup (map background, sectors, fixes, airways, NAVAIDs, ordering, and display settings) as a single JSON configuration file anytime.</li>
                         </ul>
                     </div>
 
                     <div class="bg-slate-900/70 border border-slate-800 p-3.5 rounded-lg">
                         <h3 class="text-sm font-bold text-emerald-400 mb-1.5">2. Draw Tools, Snapping, Conflict Resolution &amp; Priority</h3>
                         <ul class="list-disc list-inside space-y-1 text-slate-300">
-                            <li><strong>Draw Tools:</strong> Choose <strong>Sector</strong> (closed polygon volume), <strong>Fix</strong> (single-click reporting point), <strong>Airway</strong> (multi-point polyline), or <strong>NAVAID</strong> (single-click VOR/VORTAC/NDB station). While drawing a Sector or Airway, a floating <strong>Drawing Controls</strong> pill appears at the top of the scope with <strong>Undo</strong>, <strong>Finish / Close</strong>, and <strong>Cancel</strong> actions.</li>
+                            <li><strong>Draw Tools:</strong> Choose <strong>Select</strong> (click any sector, fix, airway, or NAVAID on the map to reveal and highlight it in the sidebar—click the same spot again to cycle through overlapping elements), <strong>Sector</strong> (closed polygon volume), <strong>Fix</strong> (single-click reporting point), <strong>Airway</strong> (multi-point polyline), or <strong>NAVAID</strong> (single-click VOR/VORTAC/NDB station). While drawing a Sector or Airway, a floating <strong>Drawing Controls</strong> pill appears at the top of the scope with <strong>Undo</strong>, <strong>Finish / Close</strong>, and <strong>Cancel</strong> actions.</li>
                             <li><strong>Snap Mode:</strong> Choose <strong>Corners</strong> (snaps to existing points and line intersections), <strong>Edges</strong> (snaps anywhere along existing borders), or <strong>None</strong>. Single-taps on touch devices automatically snap using the active Snap Mode.</li>
                             <li><strong>Insert &amp; Adjust Points:</strong> On desktop, hold <strong>Shift + Drag</strong> on any drawn line segment to insert a new corner, or <strong>Shift + Drag</strong> any vertex/point to move it. On touch devices, tap a corner to select it and <strong>1-finger drag</strong> directly on the vertex to move it while 1-finger dragging on empty space pans the map.</li>
                             <li><strong>Interactive Conflict Resolution:</strong> If a new sector volume overlaps existing airspace of the same category (both laterally and vertically), the overlapping region is highlighted in red hazard hatching. Drag any highlighted corner until the banner turns green, or click <strong>Edit Altitudes / Details</strong> to separate them vertically.</li>
@@ -1932,7 +1969,9 @@
             showAlwaysActiveMilInSim: false,
             settings: { ...DEFAULT_SETTINGS },
             // Fixes, Airways, NAVAIDs & Identify/Find Map Quiz State
-            editorDrawTool: 'SECTOR', // 'SECTOR' | 'FIX' | 'AIRWAY' | 'NAVAID'
+            editorDrawTool: 'SECTOR', // 'SELECT' | 'SECTOR' | 'FIX' | 'AIRWAY' | 'NAVAID'
+            selectedSidebarItem: null, // { kind: 'VOLUME', category, secId, volId } | { kind: 'MAP_ELEMENT', id, type }
+            selectCycleState: null, // { clientX, clientY, index }
             mapElements: [], // { id, type: 'fix'|'airway'|'navaid', name, color, visible, x, y, points }
             airwayDrawingPoints: [],
             editingMapElementContext: null, // { isNew, type, id, x, y, points }
@@ -2033,6 +2072,7 @@
         const btnSnapCorners = document.getElementById('btn-snap-corners');
         const btnSnapEdges = document.getElementById('btn-snap-edges');
         const btnSnapNone = document.getElementById('btn-snap-none');
+        const btnToolSelect = document.getElementById('btn-tool-select');
         const btnToolSector = document.getElementById('btn-tool-sector');
         const btnToolFix = document.getElementById('btn-tool-fix');
         const btnToolAirway = document.getElementById('btn-tool-airway');
@@ -2873,7 +2913,7 @@
                     },
                     {
                         title: '2. Type Mode (Default) & Auto-Pan',
-                        desc: 'When the drill begins, all Fix, Airway, and NAVAID labels are hidden and the scope automatically pans to the pulsing highlighted feature. Type is selected by default—simply type the identifier and press Enter (or click Submit) to grade it.',
+                        desc: 'When the drill begins, all non-tested Fixes, Airways, and NAVAIDs are hidden and the scope automatically pans to the pulsing highlighted feature (with its label hidden). Type is selected by default—simply type the identifier and press Enter (or click Submit) to grade it.',
                         targetId: 'map-quiz-container',
                         dimOpacity: 0.45,
                         onEnter: () => {
@@ -2892,7 +2932,7 @@
                     },
                     {
                         title: '3. Pills Mode & Study Peek',
-                        desc: 'Prefer multiple-choice tapping? Switch to Pills to browse clickable identifier buttons filtered by All, Fixes, Airways, or NAVAIDs. Need a refresher while studying? Tap the Peek button in the top-right of this panel anytime to temporarily reveal all labels on the scope.',
+                        desc: 'Prefer multiple-choice tapping? Switch to Pills to browse clickable identifier buttons filtered by All, Fixes, Airways, or NAVAIDs. Need a refresher while studying? Tap the Peek button in the top-right of this panel anytime to temporarily reveal all elements and labels on the scope.',
                         targetId: 'map-quiz-container',
                         dimOpacity: 0.45,
                         onEnter: () => {
@@ -2915,7 +2955,7 @@
                     },
                     {
                         title: '4. Feedback & Top-Layer Labels',
-                        desc: 'After answering, this feedback card shows whether you were right and the feature\'s revealed label renders on the top layer above all fixes, airways, and NAVAIDs so it is never hidden behind nearby symbols. Click Next Identify (or press Enter / Space) to continue.',
+                        desc: 'After answering, this feedback card shows whether you were right and reveals the tested feature\'s label on the top layer. Click Next Identify (or press Enter / Space) to continue.',
                         targetId: 'map-quiz-container',
                         dimOpacity: 0.45,
                         onEnter: () => {
@@ -2961,7 +3001,7 @@
                     },
                     {
                         title: '2. Reading the Find Prompt Badge',
-                        desc: 'During a Find drill, all labels are hidden and this floating prompt at the top of the scope tells you what to locate (e.g., FIND FIX, FIND AIRWAY, or FIND NAVAID) along with its identifier.',
+                        desc: 'During a Find drill, all drawn Fixes, Airways, and NAVAIDs are hidden so you locate them directly on your chart, while this floating prompt at the top of the scope tells you what to find (e.g., FIND FIX, FIND AIRWAY, or FIND NAVAID).',
                         targetId: 'map-find-prompt',
                         dimOpacity: 0.40,
                         onEnter: () => {
@@ -2979,7 +3019,7 @@
                     },
                     {
                         title: '3. Clicking the Scope & Using Peek',
-                        desc: 'Click or tap directly on the matching Fix triangle, NAVAID symbol, or anywhere along an Airway line on the 2D scope. If you want a quick study glance at all labels, toggle Peek right here in the Find panel.',
+                        desc: 'Click or tap directly where the prompted Fix, NAVAID, or Airway belongs on the 2D scope. If you want a quick study glance at all drawn elements and labels, toggle Peek right here in the Find panel.',
                         targetId: 'map-quiz-container',
                         dimOpacity: 0.45,
                         onEnter: () => {
@@ -3497,6 +3537,37 @@
         const btnCloseSettingsTop = document.getElementById('btn-close-settings-top');
         const btnCloseSettingsBottom = document.getElementById('btn-close-settings-bottom');
         const btnResetSettings = document.getElementById('btn-reset-settings');
+        const tabSettingsFile = document.getElementById('tab-settings-file');
+        const tabSettingsLabels = document.getElementById('tab-settings-labels');
+        const tabSettingsRadar = document.getElementById('tab-settings-radar');
+        const contentSettingsFile = document.getElementById('content-settings-file');
+        const contentSettingsLabels = document.getElementById('content-settings-labels');
+        const contentSettingsRadar = document.getElementById('content-settings-radar');
+        let activeSettingsTab = 'FILE';
+
+        function switchSettingsTab(tabName) {
+            activeSettingsTab = tabName;
+            const activeTabClass = 'flex-1 px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 border-radar-green text-radar-green bg-slate-800/70 transition-all';
+            const inactiveTabClass = 'flex-1 px-2.5 py-2 text-[11px] font-bold rounded-t-lg border-b-2 border-transparent text-slate-400 hover:text-white transition-all';
+
+            if (tabSettingsFile) {
+                tabSettingsFile.className = tabName === 'FILE' ? activeTabClass : inactiveTabClass;
+                tabSettingsFile.setAttribute('aria-selected', tabName === 'FILE' ? 'true' : 'false');
+            }
+            if (tabSettingsLabels) {
+                tabSettingsLabels.className = tabName === 'LABELS' ? activeTabClass : inactiveTabClass;
+                tabSettingsLabels.setAttribute('aria-selected', tabName === 'LABELS' ? 'true' : 'false');
+            }
+            if (tabSettingsRadar) {
+                tabSettingsRadar.className = tabName === 'RADAR' ? activeTabClass : inactiveTabClass;
+                tabSettingsRadar.setAttribute('aria-selected', tabName === 'RADAR' ? 'true' : 'false');
+            }
+
+            contentSettingsFile?.classList.toggle('hidden-visually', tabName !== 'FILE');
+            contentSettingsLabels?.classList.toggle('hidden-visually', tabName !== 'LABELS');
+            contentSettingsRadar?.classList.toggle('hidden-visually', tabName !== 'RADAR');
+            syncSettingsUI();
+        }
 
         const iSetDatablockSize2D = document.getElementById('set-datablock-size-2d');
         const lblSetDatablockSize2D = document.getElementById('lbl-set-datablock-size-2d');
@@ -3723,12 +3794,16 @@
             }
         }
 
+        tabSettingsFile?.addEventListener('click', () => switchSettingsTab('FILE'));
+        tabSettingsLabels?.addEventListener('click', () => switchSettingsTab('LABELS'));
+        tabSettingsRadar?.addEventListener('click', () => switchSettingsTab('RADAR'));
+
         btnOpenSettings?.addEventListener('click', () => {
-            syncSettingsUI();
+            switchSettingsTab(activeSettingsTab);
             modalSettings.classList.remove('hidden-visually');
         });
         btnOpenSettingsMobile?.addEventListener('click', () => {
-            syncSettingsUI();
+            switchSettingsTab(activeSettingsTab);
             modalSettings.classList.remove('hidden-visually');
         });
         btnCloseSettingsTop?.addEventListener('click', () => modalSettings.classList.add('hidden-visually'));
@@ -5029,6 +5104,12 @@
                         }
                     });
                 }
+                if (State.selectedSidebarItem && State.selectedSidebarItem.kind === 'VOLUME') {
+                    const selVolCtx = findVolumeContextById(State.selectedSidebarItem.volId);
+                    if (selVolCtx && isVolumeVisible(selVolCtx.sector, selVolCtx.volume)) {
+                        highlightedVolIds.add(selVolCtx.volume.id);
+                    }
+                }
 
                 // 1. Draw unhighlighted polygons first, then highlighted polygons on top so shared borders are never obscured
                 State.sectors.forEach(sec => drawSectorVolumes(sec, highlightedVolIds, 'CENTER', { drawPolygons: true, drawLabels: false, onlyHighlighted: false }));
@@ -5234,19 +5315,12 @@
                         ? `${baseColor}66`
                         : (isBoostedBySlice ? `${baseColor}3D` : (category === 'APPROACH' ? `${baseColor}24` : `${baseColor}1A`));
                     ctx.fill();
+
                     ctx.strokeStyle = isHighlighted ? '#ffffff' : baseColor;
                     ctx.lineWidth = (isHighlighted ? 3.5 : (isBoostedBySlice ? 2.6 : (category === 'APPROACH' ? 2 : 1.5))) / ws;
-
-                    if (category === 'APPROACH' && !isHighlighted) {
-                        ctx.setLineDash([8 / ws, 3 / ws, 2 / ws, 3 / ws]);
-                    } else if (vol.floor > 170 && !isHighlighted && !isBoostedBySlice) {
-                        ctx.setLineDash([4 / ws, 4 / ws]);
-                    } else {
-                        ctx.setLineDash([]);
-                    }
-
-                    ctx.stroke();
                     ctx.setLineDash([]);
+                    ctx.lineDashOffset = 0;
+                    ctx.stroke();
 
                     if (State.mode === 'EDITOR') {
                         points.forEach((p, ptIdx) => {
@@ -5343,13 +5417,9 @@
 
                     ctx.strokeStyle = isHighlighted ? '#ffffff' : baseColor;
                     ctx.lineWidth = (isHighlighted ? 3.5 : (isBoostedBySlice ? 2.6 : 2)) / ws;
-                    if (!mil.isHot && !isSimAlwaysActiveSub && !isHighlighted) {
-                        ctx.setLineDash([8 / ws, 4 / ws]);
-                    } else {
-                        ctx.setLineDash([3 / ws, 3 / ws]);
-                    }
-                    ctx.stroke();
                     ctx.setLineDash([]);
+                    ctx.lineDashOffset = 0;
+                    ctx.stroke();
 
                     if (State.mode === 'EDITOR') {
                         points.forEach((p, ptIdx) => {
@@ -5635,7 +5705,7 @@
                 ctx.closePath();
                 ctx.strokeStyle = 'rgba(239, 68, 68, 0.9)';
                 ctx.lineWidth = 2.5 / ws;
-                ctx.setLineDash([6 / ws, 4 / ws]);
+                ctx.setLineDash([]);
                 ctx.stroke();
                 ctx.restore();
             });
@@ -8231,6 +8301,8 @@
                 stopMapQuiz();
                 stopSimulation();
             } else {
+                State.selectedSidebarItem = null;
+                State.selectCycleState = null;
                 btnModeSim.classList.replace('bg-slate-800', 'bg-radar-green');
                 btnModeSim.classList.replace('text-slate-300', 'text-radar-dark');
                 btnModeEditor.classList.replace('bg-radar-green', 'bg-slate-800');
@@ -8708,6 +8780,13 @@
                 return;
             }
 
+            if (e.key === 'Escape' && State.mode === 'EDITOR' && State.selectedSidebarItem) {
+                e.preventDefault();
+                clearSelectedSidebarItem(true);
+                draw();
+                return;
+            }
+
             if (e.key === 'Enter' && State.mode === 'EDITOR' && State.conflictResolution && State.conflictResolution.conflicts.length === 0) {
                 e.preventDefault();
                 commitConflictResolutionSave();
@@ -8773,6 +8852,9 @@
 
         function updateEditorSnapping() {
             State.snappedPoint = null;
+            if (State.editorDrawTool === 'SELECT' && !State.draggedVertex && !State.draggedMapElement) {
+                return false;
+            }
             let minDist = 16 / (State.scale * State.zoom);
             let isHoveringVertex = false;
             const excludeEditingVolId = State.conflictResolution && State.conflictResolution.pendingData
@@ -9112,8 +9194,23 @@
                     return;
                 }
 
-                // Tooltips and cursor when placing Fixes, Airways, or NAVAIDs
+                // Tooltips and cursor when using Select or placing Fixes, Airways, or NAVAIDs
                 if (State.editorDrawTool !== 'SECTOR' && !State.conflictResolution) {
+                    if (State.editorDrawTool === 'SELECT') {
+                        const hits = getEditorSelectableHitsAt(State.mouseX / State.worldW, State.mouseY / State.worldH);
+                        if (hits.length > 0) {
+                            canvas.style.cursor = 'pointer';
+                            tooltip.classList.remove('hidden-visually');
+                            tooltip.innerText = hits.length > 1
+                                ? `Click to Select: ${hits[0].label}\n(+${hits.length - 1} overlapping — click again to cycle)`
+                                : `Click to Select: ${hits[0].label}`;
+                            positionTooltip(e);
+                        } else {
+                            canvas.style.cursor = 'default';
+                            tooltip.classList.add('hidden-visually');
+                        }
+                        return;
+                    }
                     draw();
                     tooltip.classList.remove('hidden-visually');
                     if (State.editorDrawTool === 'AIRWAY') {
@@ -9342,6 +9439,20 @@
             updateEditorSnapping();
 
             if (State.editorDrawTool !== 'SECTOR') {
+                if (State.editorDrawTool === 'SELECT') {
+                    pendingSimPan = {
+                        startX: e.clientX,
+                        startY: e.clientY,
+                        lastX: e.clientX,
+                        lastY: e.clientY,
+                        moved: false,
+                        canFindGuess: false,
+                        canEditorSelect: true,
+                        normX: x,
+                        normY: y
+                    };
+                    return;
+                }
                 if (State.snappedPoint && State.snappedPoint.type === 'FINISH_AIRWAY') {
                     pendingMapElementClick = { x, y, clientX: e.clientX, clientY: e.clientY, finishAirway: true };
                     return;
@@ -9418,19 +9529,22 @@
         });
 
         canvas.addEventListener('mouseup', () => {
+            const idleCursor = (State.mode === 'EDITOR' && State.editorDrawTool === 'SELECT') ? 'default' : 'crosshair';
             if (pendingSimPan) {
                 const p = pendingSimPan;
                 pendingSimPan = null;
-                canvas.style.cursor = 'crosshair';
+                canvas.style.cursor = idleCursor;
                 if (!p.moved && p.canFindGuess) {
                     handleMapFindAttempt(p.normX, p.normY);
+                } else if (!p.moved && p.canEditorSelect) {
+                    selectEditorElementAt(p.normX, p.normY, p.startX, p.startY);
                 }
                 return;
             }
             if (State.draggedDrawingPointIndex !== null) {
                 State.draggedDrawingPointIndex = null;
                 State.hoveredDrawingTarget = getHoveredDrawingTarget(State.isShiftDown);
-                canvas.style.cursor = 'crosshair';
+                canvas.style.cursor = idleCursor;
                 if (State.drawingPoints.length > 0) {
                     tooltip.innerText = getActiveDrawingTooltipText();
                 }
@@ -9438,18 +9552,18 @@
             }
             if (State.draggedVertex) {
                 State.draggedVertex = null;
-                canvas.style.cursor = 'crosshair';
+                canvas.style.cursor = idleCursor;
                 saveSectors();
             }
             if (State.draggedMapElement) {
                 State.draggedMapElement = null;
-                canvas.style.cursor = 'crosshair';
+                canvas.style.cursor = idleCursor;
                 saveSectors();
                 draw();
             }
             if (State.isDragging) {
                 State.isDragging = false;
-                canvas.style.cursor = 'crosshair';
+                canvas.style.cursor = idleCursor;
             }
         });
 
@@ -10221,8 +10335,9 @@
                 const isSecCollapsed = !!sec.collapsed;
                 const titleColorClass = category === 'APPROACH' ? 'text-amber-300' : (category === 'MILITARY' ? 'text-rose-300' : 'text-white');
 
+                const isSelectedSector = Boolean(State.selectedSidebarItem && State.selectedSidebarItem.kind === 'VOLUME' && State.selectedSidebarItem.secId === sec.id);
                 const card = document.createElement('div');
-                card.className = `bg-slate-900 border ${meta.borderClass} p-2.5 rounded transition-opacity ${secVisible ? '' : 'opacity-60'}`;
+                card.className = `bg-slate-900 border ${meta.borderClass} p-2.5 rounded transition-opacity ${secVisible ? '' : 'opacity-60'} ${isSelectedSector ? 'sidebar-selected-card' : ''}`;
                 card.draggable = true;
                 card.dataset.secId = sec.id;
 
@@ -10322,8 +10437,9 @@
                             ? ` <span class="text-[10px] text-rose-400">(ACT: ${formatAlt(vol.alwaysActive.floor)}-${formatAlt(vol.alwaysActive.ceiling)})</span>`
                             : '';
 
+                        const isSelectedVol = Boolean(State.selectedSidebarItem && State.selectedSidebarItem.kind === 'VOLUME' && State.selectedSidebarItem.volId === vol.id);
                         const volRow = document.createElement('div');
-                        volRow.className = `flex justify-between items-center bg-slate-800/90 hover:bg-slate-700/90 border border-transparent hover:border-radar-green/60 px-2 py-1.5 rounded cursor-pointer transition-all group ${volEffectiveVisible ? '' : 'opacity-50'}`;
+                        volRow.className = `flex justify-between items-center bg-slate-800/90 hover:bg-slate-700/90 border border-transparent hover:border-radar-green/60 px-2 py-1.5 rounded cursor-pointer transition-all group ${volEffectiveVisible ? '' : 'opacity-50'} ${isSelectedVol ? 'sidebar-selected-item' : ''}`;
                         volRow.title = 'Hover to highlight on map • Click to edit • Drag to reorder';
                         volRow.draggable = true;
                         volRow.dataset.volId = vol.id;
@@ -10573,6 +10689,10 @@
                     }
                     State.hoveredVolumeId = null;
                     State.hoveredSectorId = null;
+                    if (State.selectedSidebarItem && State.selectedSidebarItem.kind === 'VOLUME' && State.selectedSidebarItem.secId === id) {
+                        State.selectedSidebarItem = null;
+                        State.selectCycleState = null;
+                    }
                     saveSectors();
                     draw();
                 }
@@ -10602,6 +10722,10 @@
                     }
                     if (State.hoveredVolumeId === volId) {
                         State.hoveredVolumeId = null;
+                    }
+                    if (State.selectedSidebarItem && State.selectedSidebarItem.kind === 'VOLUME' && State.selectedSidebarItem.volId === volId) {
+                        State.selectedSidebarItem = null;
+                        State.selectCycleState = null;
                     }
                     saveSectors();
                     draw();
@@ -12372,31 +12496,219 @@
             return `${prefix} ${n}`;
         }
 
+        function clearSelectedSidebarItem(shouldRerender = true) {
+            const hadSelection = Boolean(State.selectedSidebarItem);
+            State.selectedSidebarItem = null;
+            State.selectCycleState = null;
+            if (hadSelection && shouldRerender) {
+                renderAllEditorCategories();
+                renderMapElementsList();
+            }
+        }
+
+        function getPolygonAreaNorm(path) {
+            if (!Array.isArray(path) || path.length < 3) return Infinity;
+            let area2 = 0;
+            for (let i = 0; i < path.length; i++) {
+                const a = path[i];
+                const b = path[(i + 1) % path.length];
+                area2 += (a.x * b.y - b.x * a.y);
+            }
+            return Math.abs(area2) * 0.5;
+        }
+
+        function getEditorSelectableHitsAt(normX, normY) {
+            const hits = [];
+            const px = normX * State.worldW;
+            const py = normY * State.worldH;
+            const ws = Math.max(0.05, getWorldScale());
+
+            // 1. Visible Fixes & NAVAIDs (closest first)
+            const nodeHits = [];
+            const nodeTol = 20 / ws;
+            State.mapElements.forEach(el => {
+                if (el.visible === false) return;
+                if (el.type !== 'fix' && el.type !== 'navaid') return;
+                const d = Math.hypot(px - el.x * State.worldW, py - el.y * State.worldH);
+                if (d <= nodeTol) {
+                    const typeLabel = el.type === 'navaid' ? 'NAVAID' : 'Fix';
+                    nodeHits.push({
+                        dist: d,
+                        hit: {
+                            kind: 'MAP_ELEMENT',
+                            id: el.id,
+                            type: el.type,
+                            label: `${typeLabel}: ${el.name || 'Unnamed'}`
+                        }
+                    });
+                }
+            });
+            nodeHits.sort((a, b) => a.dist - b.dist);
+            nodeHits.forEach(item => hits.push(item.hit));
+
+            // 2. Visible Airways (closest segment first)
+            const airwayHits = [];
+            const airwayTol = 14 / ws;
+            const pWorld = { x: px, y: py };
+            State.mapElements.forEach(el => {
+                if (el.visible === false) return;
+                if (el.type !== 'airway' || !Array.isArray(el.points) || el.points.length < 2) return;
+                let bestD = Infinity;
+                for (let i = 0; i < el.points.length - 1; i++) {
+                    const a = { x: el.points[i].x * State.worldW, y: el.points[i].y * State.worldH };
+                    const b = { x: el.points[i + 1].x * State.worldW, y: el.points[i + 1].y * State.worldH };
+                    const closest = getClosestPointOnSegment(pWorld, a, b);
+                    const d = Math.hypot(px - closest.x, py - closest.y);
+                    if (d < bestD) bestD = d;
+                }
+                if (bestD <= airwayTol) {
+                    airwayHits.push({
+                        dist: bestD,
+                        hit: {
+                            kind: 'MAP_ELEMENT',
+                            id: el.id,
+                            type: 'airway',
+                            label: `Airway: ${el.name || 'Unnamed'}`
+                        }
+                    });
+                }
+            });
+            airwayHits.sort((a, b) => a.dist - b.dist);
+            airwayHits.forEach(item => hits.push(item.hit));
+
+            // 3. Visible Airspace Volumes (Military -> Approach -> Center; smaller area first, then lower floor first)
+            const sliceActive = isSliceActiveInCurrentView();
+            const normPt = { x: normX, y: normY };
+            const categoryGroups = [
+                { category: 'MILITARY', list: State.milSectors },
+                { category: 'APPROACH', list: State.appSectors },
+                { category: 'CENTER', list: State.sectors }
+            ];
+            categoryGroups.forEach(({ category, list }) => {
+                const catHits = [];
+                list.forEach(sec => {
+                    if (!isSectorVisible(sec)) return;
+                    sec.volumes.forEach(vol => {
+                        if (!isVolumeVisible(sec, vol)) return;
+                        if (!vol.path || vol.path.length < 3) return;
+                        if (sliceActive && !doesVolumeIntersectSlice(sec, vol, category, State.sliceAlt)) return;
+                        if (isPointInPolygon(normPt, vol.path)) {
+                            catHits.push({
+                                area: getPolygonAreaNorm(vol.path),
+                                floor: Number(vol.floor) || 0,
+                                hit: {
+                                    kind: 'VOLUME',
+                                    category,
+                                    secId: sec.id,
+                                    volId: vol.id,
+                                    sector: sec,
+                                    label: `${sec.name} [${formatAlt(vol.floor)}-${formatAlt(vol.ceiling)}]`
+                                }
+                            });
+                        }
+                    });
+                });
+                catHits.sort((a, b) => (a.area - b.area) || (a.floor - b.floor));
+                catHits.forEach(item => hits.push(item.hit));
+            });
+
+            return hits;
+        }
+
+        function selectEditorElementAt(normX, normY, clientX, clientY) {
+            const hits = getEditorSelectableHitsAt(normX, normY);
+            if (hits.length === 0) {
+                clearSelectedSidebarItem(true);
+                draw();
+                return false;
+            }
+
+            let nextIndex = 0;
+            if (State.selectCycleState && Math.hypot(clientX - State.selectCycleState.clientX, clientY - State.selectCycleState.clientY) <= 12) {
+                nextIndex = (State.selectCycleState.index + 1) % hits.length;
+            }
+            State.selectCycleState = { clientX, clientY, index: nextIndex };
+
+            const chosen = hits[nextIndex];
+            if (chosen.kind === 'MAP_ELEMENT') {
+                State.selectedSidebarItem = { kind: 'MAP_ELEMENT', id: chosen.id, type: chosen.type };
+                if (!State.collapsedMapElements || typeof State.collapsedMapElements !== 'object') {
+                    State.collapsedMapElements = { fix: false, airway: false, navaid: false };
+                }
+                State.collapsedMapElements[chosen.type] = false;
+            } else {
+                State.selectedSidebarItem = {
+                    kind: 'VOLUME',
+                    category: chosen.category,
+                    secId: chosen.secId,
+                    volId: chosen.volId
+                };
+                State.collapsedCategories[chosen.category] = false;
+                if (chosen.sector) chosen.sector.collapsed = false;
+            }
+
+            if (isMobileView()) {
+                setSidebarCollapsed(false);
+            }
+
+            renderAllEditorCategories();
+            renderMapElementsList();
+            draw();
+
+            requestAnimationFrame(() => {
+                const selector = chosen.kind === 'MAP_ELEMENT'
+                    ? `[data-map-el-id="${CSS.escape(String(chosen.id))}"]`
+                    : `[data-vol-id="${CSS.escape(String(chosen.volId))}"]`;
+                const targetEl = document.querySelector(selector);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+                    targetEl.classList.remove('sidebar-select-pulse');
+                    void targetEl.offsetWidth;
+                    targetEl.classList.add('sidebar-select-pulse');
+                    setTimeout(() => targetEl.classList.remove('sidebar-select-pulse'), 800);
+                }
+            });
+
+            return true;
+        }
+
         function setEditorDrawTool(tool) {
+            const prevTool = State.editorDrawTool;
             State.editorDrawTool = tool;
             State.drawingPoints = [];
             State.airwayDrawingPoints = [];
             State.snappedPoint = null;
             tooltip.classList.add('hidden-visually');
+            if (prevTool === 'SELECT' && tool !== 'SELECT') {
+                clearSelectedSidebarItem(true);
+            }
 
-            const inactiveCls = 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            const inactiveCls = 'py-1.5 px-1 rounded text-[11px] font-bold transition-all text-slate-400 hover:text-white';
+            if (btnToolSelect) btnToolSelect.className = tool === 'SELECT'
+                ? 'py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-slate-100 text-slate-950 shadow'
+                : inactiveCls;
             if (btnToolSector) btnToolSector.className = tool === 'SECTOR'
-                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow'
+                ? 'py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-radar-green text-radar-dark shadow'
                 : inactiveCls;
             if (btnToolFix) btnToolFix.className = tool === 'FIX'
-                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-sky-400 text-slate-950 shadow'
+                ? 'py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-sky-400 text-slate-950 shadow'
                 : inactiveCls;
             if (btnToolAirway) btnToolAirway.className = tool === 'AIRWAY'
-                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-emerald-400 text-slate-950 shadow'
+                ? 'py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-emerald-400 text-slate-950 shadow'
                 : inactiveCls;
             if (btnToolNavaid) btnToolNavaid.className = tool === 'NAVAID'
-                ? 'py-1.5 px-1.5 rounded text-[11px] font-bold transition-all bg-amber-400 text-slate-950 shadow'
+                ? 'py-1.5 px-1 rounded text-[11px] font-bold transition-all bg-amber-400 text-slate-950 shadow'
                 : inactiveCls;
+
+            if (canvas) {
+                canvas.style.cursor = tool === 'SELECT' ? 'default' : 'crosshair';
+            }
 
             updateEditorDrawingBannerUI();
             draw();
         }
 
+        btnToolSelect?.addEventListener('click', () => setEditorDrawTool('SELECT'));
         btnToolSector?.addEventListener('click', () => setEditorDrawTool('SECTOR'));
         btnToolFix?.addEventListener('click', () => setEditorDrawTool('FIX'));
         btnToolAirway?.addEventListener('click', () => setEditorDrawTool('AIRWAY'));
@@ -12685,7 +12997,10 @@
             const airwayBaseWidth = State.settings.airwayLineWidth || 2.0;
             const indScale = State.settings.identifyIndicatorScale || 1.0;
 
-            const isElementPriority = (el) => (inMapQuiz && activeTargetId === el.id) || (!inSim && State.hoveredMapElementId === el.id);
+            const selectedMapElId = (!inSim && State.selectedSidebarItem && State.selectedSidebarItem.kind === 'MAP_ELEMENT')
+                ? State.selectedSidebarItem.id
+                : null;
+            const isElementPriority = (el) => (inMapQuiz && activeTargetId === el.id) || (!inSim && (State.hoveredMapElementId === el.id || selectedMapElId === el.id));
             const sortByPriority = (a, b) => (isElementPriority(a) === isElementPriority(b) ? 0 : (isElementPriority(a) ? 1 : -1));
             const ordered = [
                 ...State.mapElements.filter(e => e.type === 'airway').sort(sortByPriority),
@@ -12699,8 +13014,9 @@
             ordered.forEach(el => {
                 if (!inMapQuiz && el.visible === false) return;
 
-                const isHovered = !inSim && State.hoveredMapElementId === el.id;
+                const isHovered = !inSim && (State.hoveredMapElementId === el.id || selectedMapElId === el.id);
                 const isSimTarget = inMapQuiz && activeTargetId === el.id;
+                if (inMapQuiz && !mq.studyPeek && !isSimTarget) return;
                 const isFindReveal = inMapQuiz && mq.mode === 'FIND' && mq.awaitingNext && isSimTarget;
                 const isIdentifyReveal = inMapQuiz && mq.mode === 'IDENTIFY' && mq.awaitingNext && isSimTarget;
                 const baseColor = getMapElementGroupColor(el.type);
@@ -12951,6 +13267,10 @@
                         });
                     }
                     if (State.hoveredMapElementId === id) State.hoveredMapElementId = null;
+                    if (State.selectedSidebarItem && State.selectedSidebarItem.kind === 'MAP_ELEMENT' && State.selectedSidebarItem.id === id) {
+                        State.selectedSidebarItem = null;
+                        State.selectCycleState = null;
+                    }
                     saveSectors();
                     draw();
                 }
@@ -13004,8 +13324,9 @@
 
                 list.forEach(el => {
                     const isVis = el.visible !== false;
+                    const isSelectedMapEl = Boolean(State.selectedSidebarItem && State.selectedSidebarItem.kind === 'MAP_ELEMENT' && State.selectedSidebarItem.id === el.id);
                     const row = document.createElement('div');
-                    row.className = `flex items-center justify-between gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 ${hoverBorderClass} px-2 py-1.5 rounded cursor-pointer transition-all group ${isVis ? '' : 'opacity-50'}`;
+                    row.className = `flex items-center justify-between gap-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-800 ${hoverBorderClass} px-2 py-1.5 rounded cursor-pointer transition-all group ${isVis ? '' : 'opacity-50'} ${isSelectedMapEl ? 'sidebar-selected-item' : ''}`;
                     row.title = 'Hover to highlight • Click to edit • Drag to reorder';
                     row.draggable = true;
                     row.dataset.mapElId = el.id;
