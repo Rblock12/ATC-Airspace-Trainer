@@ -11440,7 +11440,7 @@
             }
             quizContainer.classList.add('hidden-visually');
             quizResults.classList.add('hidden-visually');
-            quizResults.className = 'mt-2 p-4 rounded border hidden-visually';
+            quizResults.className = 'hidden-visually mt-1 p-3.5 md:p-4 rounded-lg border shadow-2xl bg-slate-900/95 backdrop-blur-md';
             explanationOverlay.classList.add('hidden-visually');
             State.hoveredVolumeId = null;
             State.hoveredSectorId = null;
@@ -12205,9 +12205,9 @@
             quizResults.classList.remove('hidden-visually');
             
             if (isCorrect) {
-                quizResults.className = 'mt-2 p-4 rounded border bg-green-900/30 border-green-500';
+                quizResults.className = 'mt-1 p-3.5 md:p-4 rounded-lg border shadow-2xl backdrop-blur-md bg-emerald-950/95 border-emerald-500';
             } else {
-                quizResults.className = 'mt-2 p-4 rounded border bg-red-900/30 border-red-500';
+                quizResults.className = 'mt-1 p-3.5 md:p-4 rounded-lg border shadow-2xl backdrop-blur-md bg-red-950/95 border-red-500';
             }
 
             const userStr = State.userSequence.map(id => getAirspaceNameById(id)).join(' &rarr; ') || 'None';
