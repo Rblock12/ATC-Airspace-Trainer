@@ -8347,8 +8347,14 @@
 
         btnModeEditor?.addEventListener('click', () => setMode('EDITOR'));
         btnModeSim?.addEventListener('click', () => setMode('SIM'));
-        btnModeEditorMobile?.addEventListener('click', () => setMode('EDITOR'));
-        btnModeSimMobile?.addEventListener('click', () => setMode('SIM'));
+        btnModeEditorMobile?.addEventListener('click', () => {
+            if (State.mode !== 'EDITOR') setMode('EDITOR');
+            if (isMobileView()) setSidebarCollapsed(false);
+        });
+        btnModeSimMobile?.addEventListener('click', () => {
+            if (State.mode !== 'SIM') setMode('SIM');
+            if (isMobileView()) setSidebarCollapsed(false);
+        });
 
         function setSnapMode(mode) {
             State.snapMode = mode;
@@ -13724,6 +13730,9 @@
             if (!val || State.mapQuiz.awaitingNext || State.mapQuiz.sessionComplete) return;
             submitMapIdentifyAnswer(val);
             inp.value = '';
+            if (isMobileView()) {
+                inp.blur();
+            }
         }
 
         function submitMapIdentifyAnswer(submitted) {
@@ -13860,8 +13869,8 @@
             }
 
             if (mq.mode === 'IDENTIFY') {
-                // 3C: Collapse pill grid while feedback is visible so Next button stays in view
-                const hideIdentifyForFeedback = mq.inputMode === 'PILLS' && (mq.awaitingNext || mq.sessionComplete);
+                // 3C: Hide identify input UI while feedback is visible in Pills mode or vertical/mobile view
+                const hideIdentifyForFeedback = (mq.inputMode === 'PILLS' || isMobileView()) && (mq.awaitingNext || mq.sessionComplete);
                 identifyArea?.classList.toggle('hidden-visually', hideIdentifyForFeedback);
                 findArea?.classList.add('hidden-visually');
                 mapFindPrompt?.classList.add('hidden-visually');
@@ -13876,7 +13885,7 @@
                     : 'px-2 py-0.5 rounded font-bold text-slate-400 hover:text-white';
 
                 document.getElementById('mq-pills-wrap')?.classList.toggle('hidden-visually', mq.inputMode !== 'PILLS' || mq.awaitingNext || mq.sessionComplete);
-                document.getElementById('mq-type-wrap')?.classList.toggle('hidden-visually', mq.inputMode !== 'TYPE');
+                document.getElementById('mq-type-wrap')?.classList.toggle('hidden-visually', mq.inputMode !== 'TYPE' || hideIdentifyForFeedback);
 
                 if (mq.inputMode === 'PILLS') {
                     const tabsWrap = document.getElementById('mq-pill-tabs');
